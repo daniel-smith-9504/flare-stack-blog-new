@@ -1,4 +1,4 @@
-import { FileText, Plus, SearchX, TriangleAlert } from "lucide-react";
+import { FileText, Plus, SearchX, Sparkles, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AdminPage, AdminPageToolbar } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { ListCardFoot, ListCardRows } from "@/components/ui/list-card";
 import { Pagination } from "@/components/ui/pagination";
 import { useDebounce } from "@/hooks/use-debounce";
 import { m } from "@/paraglide/messages";
+import { AiBatchDialog } from "../ai-batch-dialog";
 import { PostListColumns, PostRow } from "./components/post-row";
 import { PostsStatusTabs, PostsTools } from "./components/posts-toolbar";
 import {
@@ -66,6 +67,7 @@ export function PostManager({
   onTagChange,
   onResetFilters,
 }: PostManagerProps) {
+  const [aiBatchOpen, setAiBatchOpen] = useState(false);
   const [toDelete, setToDelete] = useState<AdminPostListItem | null>(null);
   const [toUnpublish, setToUnpublish] = useState<AdminPostListItem | null>(
     null,
@@ -151,6 +153,16 @@ export function PostManager({
       className="post-manager"
       title={m.admin_posts_title()}
       count={total}
+      actions={
+        <Button
+          variant="plain"
+          size="sm"
+          icon={<Sparkles size={15} />}
+          onClick={() => setAiBatchOpen(true)}
+        >
+          {m.ai_batch_button()}
+        </Button>
+      }
       primaryAction={{
         label: create.isPending
           ? m.admin_posts_creating()
@@ -322,6 +334,7 @@ export function PostManager({
         }}
         returnFocus={returnFocus}
       />
+      <AiBatchDialog open={aiBatchOpen} onClose={() => setAiBatchOpen(false)} />
     </AdminPage>
   );
 }

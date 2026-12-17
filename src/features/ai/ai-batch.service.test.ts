@@ -1,0 +1,174 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  findPostById: vi.fn(),
+  getAllTags: vi.fn(),
+  createTag: vi.fn(),
+  setPostTags: vi.fn(),
+  updatePost: vi.fn(),
+  summarizeText: vi.fn(),
+  generateTags: vi.fn(),
+}));
+
+vi.mock("@/features/posts/data/posts.data", () => ({
+  findPostById: mocks.findPostById,
+}));
+vi.mock("@/features/tags/data/tags.data", () => ({
+  getAllTags: mocks.getAllTags,
+}));
+vi.mock("@/features/tags/tags.service", () => ({
+  createTag: mocks.createTag,
+  setPostTags: mocks.setPostTags,
+}));
+vi.mock("@/features/posts/services/posts.service", () => ({
+  updatePost: mocks.updatePost,
+}));
+vi.mock("@/features/posts/utils/normalize-content", () => ({
+  normalizePostContent: (value: unknown) => value,
+}));
+vi.mock("@/features/posts/utils/content", () => ({
+  convertToPlainText: () => "这是正文内容。",
+}));
+vi.mock("@/lib/db/schema", () => ({
+  PostsTable: { id: "id", title: "title", summary: "summary" },
+  PostTagsTable: { postId: "postId" },
+}));
+vi.mock("./ai.service", () => ({
+  summarizeText: mocks.summarizeText,
+  generateTags: mocks.generateTags,
+}));
+
+import * as AiBatchService from "./ai-batch.service";
+
+const context = {} as Parameters<typeof AiBatchService.enrichPost>[0];
+
+function post(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 1,
+    title: "测试文章",
+    summary: "旧摘要",
+    contentJson: { type: "doc", content: [] },
+    saveToken: "token-1",
+    tags: [{ id: 5, name: "前端", createdAt: new Date() }],
+    ...overrides,
+  };
+}
+
+describe("AiBatchService.enrichPost", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getAllTags.mockResolvedValue([
+      { id: 5, name: "前端", createdAt: new Date() },
+    ]);
+    mocks.createTag.mockResolvedValue({
+      data: { id: 9, name: "AI", createdAt: new Date() },
+    });
+    mocks.setPostTags.mockResolvedValue({ data: { saveToken: "token-2" } });
+    mocks.updatePost.mockResolvedValue({
+      data: { saveToken: "token-2" },
+    });
+    mocks.summarizeText.mockResolvedValue({ data: { summary: "新摘要" } });
+    mocks.generateTags.mockResolvedValue({ data: { tags: ["AI"] } });
+  });
+
+  it("leaves existing summary and tags alone when overwriting is off", async () => {
+    mocks.findPostById.mockResolvedValue(post());
+    const result = await AiBatchService.enrichPost(context, {
+      id: 1,
+      regenerateSummary: false,
+      regenerateTags: false,
+    });
+    expect(result.data).toEqual({
+      id: 1,
+      title: "测试文章",
+      summaryUpdated: false,
+      tagsUpdated: false,
+    });
+    expect(mocks.summarizeText).not.toHaveBeenCalled();
+    expect(mocks.generateTags).not.toHaveBeenCalled();
+    expect(mocks.updatePost).not.toHaveBeenCalled();
+    expect(mocks.setPostTags).not.toHaveBeenCalled();
+  });
+
+  it("fills a missing summary and tags and reuses matching existing tags", async () => {
+    mocks.findPostById.mockResolvedValue(post({ summary: null, tags: [] }));
+    mocks.generateTags.mockResolvedValue({ data: { tags: ["前端", "AI"] } });
+    const result = await AiBatchService.enrichPost(context, {
+      id: 1,
+      regenerateSummary: false,
+      regenerateTags: false,
+    });
+    expect(mocks.summarizeText).toHaveBeenCalledWith(context, "这是正文内容。");
+    expect(mocks.generateTags).toHaveBeenCalledWith(
+      context,
+      expect.objectContaining({ title: "测试文章", summary: "新摘要" }),
+      ["前端"],
+    );
+    expect(mocks.createTag).toHaveBeenCalledWith(context, { name: "AI" });
+    expect(mocks.updatePost).toHaveBeenCalledWith(
+      context,
+      expect.objectContaining({ data: { summary: "新摘要" } }),
+    );
+    expect(mocks.setPostTags).toHaveBeenCalledWith(context, {
+      postId: 1,
+      tagIds: [5, 9],
+      saveToken: "token-2",
+    });
+    expect(result.data).toEqual({
+      id: 1,
+      title: "测试文章",
+      summaryUpdated: true,
+      tagsUpdated: true,
+    });
+  });
+
+  it("overwrites existing summary and tags when regeneration is on", async () => {
+    mocks.findPostById.mockResolvedValue(post());
+    const result = await AiBatchService.enrichPost(context, {
+      id: 1,
+      regenerateSummary: true,
+      regenerateTags: true,
+    });
+    expect(mocks.summarizeText).toHaveBeenCalled();
+    expect(mocks.updatePost).toHaveBeenCalledWith(
+      context,
+      expect.objectContaining({ data: { summary: "新摘要" } }),
+    );
+    expect(mocks.setPostTags).toHaveBeenCalledWith(context, {
+      postId: 1,
+      tagIds: [9],
+      saveToken: "token-2",
+    });
+    expect(result.data).toEqual({
+      id: 1,
+      title: "测试文章",
+      summaryUpdated: true,
+      tagsUpdated: true,
+    });
+  });
+
+  it("returns the AI error and saves nothing when generation fails", async () => {
+    mocks.findPostById.mockResolvedValue(post({ summary: null }));
+    mocks.summarizeText.mockResolvedValue({
+      error: { reason: "AI_GENERATION_FAILED" },
+    });
+    const result = await AiBatchService.enrichPost(context, {
+      id: 1,
+      regenerateSummary: false,
+      regenerateTags: false,
+    });
+    expect(result.error).toEqual({ reason: "AI_GENERATION_FAILED" });
+    expect(mocks.updatePost).not.toHaveBeenCalled();
+    expect(mocks.setPostTags).not.toHaveBeenCalled();
+  });
+
+  it("returns POST_NOT_FOUND for a missing post", async () => {
+    mocks.findPostById.mockResolvedValue(null);
+    const result = await AiBatchService.enrichPost(context, {
+      id: 99,
+      regenerateSummary: true,
+      regenerateTags: true,
+    });
+    expect(result.error).toEqual({ reason: "POST_NOT_FOUND" });
+  });
+});

@@ -36,6 +36,12 @@ import {
   PostRevisionSchema,
   RestorePostRevisionInputSchema,
 } from "@/features/posts/schema/post-revisions.schema";
+import * as AiBatchService from "@/features/ai/ai-batch.service";
+import {
+  AiBatchTargetsResultSchema,
+  AiEnrichPostInputSchema,
+  AiEnrichPostResultSchema,
+} from "@/features/ai/ai-batch.schema";
 import * as AiService from "@/features/ai/ai.service";
 import * as DirectVideoService from "@/features/posts/services/direct-video.service";
 import * as PostMarkdownService from "@/features/posts/services/post-markdown.service";
@@ -384,6 +390,44 @@ const generateSummary = browserAdminProcedure
   .output(GenerateSummaryResultSchema)
   .handler(({ context, input, errors }) =>
     unwrapResult(AiService.summarizeText(context, input.content), {
+      AI_NOT_CONFIGURED: () => {
+        throw errors.AI_NOT_CONFIGURED();
+      },
+      AI_GENERATION_FAILED: () => {
+        throw errors.AI_GENERATION_FAILED();
+      },
+    }),
+  );
+
+const aiTargets = browserAdminProcedure
+  .route({
+    method: "GET",
+    path: "/admin/posts/ai-targets",
+    summary: "List posts for the AI batch summary and tag tool",
+    description:
+      "Every post with whether it already has a summary or tags, so the Admin can choose which existing fields to regenerate.",
+    tags: ["Admin Posts"],
+  })
+  .output(AiBatchTargetsResultSchema)
+  .handler(({ context }) => AiBatchService.listAiTargets(context));
+
+const aiEnrich = browserAdminProcedure
+  .errors({ ...aiErrors, POST_NOT_FOUND: postErrors.POST_NOT_FOUND })
+  .route({
+    method: "POST",
+    path: "/admin/posts/ai-enrich",
+    summary: "Generate a post's summary and tags with Workers AI",
+    description:
+      "Saves an AI-generated Simplified Chinese summary and up to three tags to the post draft. Existing summary or tags are only replaced when the matching regenerate flag is true. Tags that do not exist yet are created. Published posts show unpublished changes until published again.",
+    tags: ["Admin Posts"],
+  })
+  .input(AiEnrichPostInputSchema)
+  .output(AiEnrichPostResultSchema)
+  .handler(({ context, input, errors }) =>
+    unwrapResult(AiBatchService.enrichPost(context, input), {
+      POST_NOT_FOUND: () => {
+        throw errors.POST_NOT_FOUND();
+      },
       AI_NOT_CONFIGURED: () => {
         throw errors.AI_NOT_CONFIGURED();
       },
@@ -775,6 +819,8 @@ export default {
   get: adminGet,
   generateSlug,
   generateSummary,
+  aiTargets,
+  aiEnrich,
   videoMeta,
   directVideo,
   create,

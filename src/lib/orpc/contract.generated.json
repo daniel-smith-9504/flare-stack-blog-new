@@ -101,6 +101,26 @@
           }
         }
       },
+      "aiTargets": {
+        "~orpc": {
+          "errorMap": {},
+          "meta": {},
+          "route": {
+            "method": "GET",
+            "path": "/admin/posts/ai-targets"
+          }
+        }
+      },
+      "aiEnrich": {
+        "~orpc": {
+          "errorMap": {},
+          "meta": {},
+          "route": {
+            "method": "POST",
+            "path": "/admin/posts/ai-enrich"
+          }
+        }
+      },
       "videoMeta": {
         "~orpc": {
           "errorMap": {},

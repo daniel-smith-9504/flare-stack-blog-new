@@ -1,6 +1,7 @@
 import { RefreshCw, Sparkles } from "lucide-react";
 import type { ComponentProps } from "react";
 import TextareaAutosize from "react-textarea-autosize";
+import { Button } from "@/components/ui/button";
 import DatePicker from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Spinner } from "@/components/ui/spinner";
@@ -168,19 +169,19 @@ function AiGenerateButton({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <Button
+      variant="text"
+      size="xs"
       onClick={() => {
         if (!generating) onClick();
       }}
-      disabled={generating}
-      aria-busy={generating}
+      loading={generating}
+      icon={<Sparkles size={13} />}
       className="post-editor-ai-button"
       aria-label={label}
       title={label}
     >
-      {generating ? <Spinner size={13} /> : <Sparkles size={13} />}
-      <span>{m.editor_ai_generate()}</span>
-    </button>
+      {m.editor_ai_generate()}
+    </Button>
   );
 }
