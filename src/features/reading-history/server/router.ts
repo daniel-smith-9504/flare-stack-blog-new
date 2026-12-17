@@ -7,8 +7,7 @@ const reading = authProcedure
     method: "GET",
     path: "/profile/reading",
     summary: "Read your reading history",
-    description:
-      "The articles and novels you have read, with how much time you spent reading.",
+    description: "The articles you have read.",
     tags: ["Profile"],
   })
   .output(ReadingHistorySchema)

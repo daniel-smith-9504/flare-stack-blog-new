@@ -12,23 +12,16 @@ export async function getReadingHistory(
   context: AuthContext,
 ): Promise<ReadingHistory> {
   const userId = context.session.user.id;
-  const [posts, novels, postTotal, novelTotal, seconds] = await Promise.all([
+  const [posts, postTotal] = await Promise.all([
     HistoryRepo.listReadPosts(context.db, userId, RECENT_LIMIT),
-    HistoryRepo.listReadNovels(context.db, userId, RECENT_LIMIT),
     HistoryRepo.countReadPosts(context.db, userId),
-    HistoryRepo.countReadNovels(context.db, userId),
-    HistoryRepo.totalReadingSeconds(context.db, userId),
   ]);
 
   return {
-    summary: { posts: postTotal, novels: novelTotal, seconds },
+    summary: { posts: postTotal },
     posts: posts.map((post) => ({
       ...post,
       lastReadAt: dateOf(post.lastReadAt),
-    })),
-    novels: novels.map((novel) => ({
-      ...novel,
-      lastReadAt: dateOf(novel.lastReadAt),
     })),
   };
 }

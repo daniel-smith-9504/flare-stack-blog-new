@@ -13,14 +13,10 @@ import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AtomDotxmlRouteImport } from './routes/atom[.]xml'
 import { Route as FeedDotjsonRouteImport } from './routes/feed[.]json'
-import { Route as NovelBackupRouteImport } from './routes/novel-backup'
-import { Route as NovelExportRouteImport } from './routes/novel-export'
-import { Route as NovelFilesRouteImport } from './routes/novel-files'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SiteDotwebmanifestRouteImport } from './routes/site[.]webmanifest'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicSplatRouteImport } from './routes/_public/$'
 import { Route as PublicAuthRouteRouteImport } from './routes/_public/_auth/route'
@@ -56,27 +52,18 @@ import { Route as PublicUserProfileRouteImport } from './routes/_public/_user/pr
 import { Route as PublicUserSubmitFriendLinkRouteImport } from './routes/_public/_user/submit-friend-link'
 import { Route as PublicMomentsIndexRouteImport } from './routes/_public/moments/index'
 import { Route as PublicMomentsIdRouteImport } from './routes/_public/moments/$id'
-import { Route as PublicNovelsIndexRouteImport } from './routes/_public/novels/index'
-import { Route as PublicNovelsIdRouteRouteImport } from './routes/_public/novels/$id/route'
 import { Route as PublicPostSlugRouteImport } from './routes/_public/post/$slug'
 import { Route as AdminAccessIndexRouteImport } from './routes/admin/access/index'
 import { Route as AdminAccessAgentSkillRouteImport } from './routes/admin/access/agent-skill'
 import { Route as AdminAccessApiKeysRouteImport } from './routes/admin/access/api-keys'
 import { Route as AdminFriendLinksIndexRouteImport } from './routes/admin/friend-links/index'
 import { Route as AdminMediaIndexRouteImport } from './routes/admin/media/index'
-import { Route as AdminNovelsIndexRouteImport } from './routes/admin/novels/index'
-import { Route as AdminNovelsIdRouteImport } from './routes/admin/novels/$id'
-import { Route as AdminNovelsMutesRouteImport } from './routes/admin/novels/mutes'
-import { Route as AdminNovelsNotesRouteImport } from './routes/admin/novels/notes'
-import { Route as AdminNovelsStatsRouteImport } from './routes/admin/novels/stats'
 import { Route as AdminPostsIndexRouteImport } from './routes/admin/posts/index'
 import { Route as AdminSettingsIndexRouteImport } from './routes/admin/settings/index'
 import { Route as AdminSettingsMaintenanceRouteImport } from './routes/admin/settings/maintenance'
 import { Route as AdminSettingsNotificationsRouteImport } from './routes/admin/settings/notifications'
 import { Route as AdminSettingsSiteRouteImport } from './routes/admin/settings/site'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
-import { Route as PublicNovelsIdIndexRouteImport } from './routes/_public/novels/$id/index'
-import { Route as PublicNovelsIdReadRouteImport } from './routes/_public/novels/$id/read'
 import { Route as AdminPostsEditIdRouteRouteImport } from './routes/admin/posts/edit.$id/route'
 import { Route as AdminPostsEditIdIndexRouteImport } from './routes/admin/posts/edit.$id/index'
 import { Route as AdminPostsEditIdHistoryRouteImport } from './routes/admin/posts/edit.$id/history'
@@ -101,21 +88,6 @@ const FeedDotjsonRoute = FeedDotjsonRouteImport.update({
   path: '/feed.json',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NovelBackupRoute = NovelBackupRouteImport.update({
-  id: '/novel-backup',
-  path: '/novel-backup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NovelExportRoute = NovelExportRouteImport.update({
-  id: '/novel-export',
-  path: '/novel-export',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NovelFilesRoute = NovelFilesRouteImport.update({
-  id: '/novel-files',
-  path: '/novel-files',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
@@ -134,11 +106,6 @@ const SiteDotwebmanifestRoute = SiteDotwebmanifestRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SwDotjsRoute = SwDotjsRouteImport.update({
-  id: '/sw.js',
-  path: '/sw.js',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublicIndexRoute = PublicIndexRouteImport.update({
@@ -316,16 +283,6 @@ const PublicMomentsIdRoute = PublicMomentsIdRouteImport.update({
   path: '/moments/$id',
   getParentRoute: () => PublicRouteRoute,
 } as any)
-const PublicNovelsIndexRoute = PublicNovelsIndexRouteImport.update({
-  id: '/novels/',
-  path: '/novels/',
-  getParentRoute: () => PublicRouteRoute,
-} as any)
-const PublicNovelsIdRouteRoute = PublicNovelsIdRouteRouteImport.update({
-  id: '/novels/$id',
-  path: '/novels/$id',
-  getParentRoute: () => PublicRouteRoute,
-} as any)
 const PublicPostSlugRoute = PublicPostSlugRouteImport.update({
   id: '/post/$slug',
   path: '/post/$slug',
@@ -354,31 +311,6 @@ const AdminFriendLinksIndexRoute = AdminFriendLinksIndexRouteImport.update({
 const AdminMediaIndexRoute = AdminMediaIndexRouteImport.update({
   id: '/media/',
   path: '/media/',
-  getParentRoute: () => AdminRouteRoute,
-} as any)
-const AdminNovelsIndexRoute = AdminNovelsIndexRouteImport.update({
-  id: '/novels/',
-  path: '/novels/',
-  getParentRoute: () => AdminRouteRoute,
-} as any)
-const AdminNovelsIdRoute = AdminNovelsIdRouteImport.update({
-  id: '/novels/$id',
-  path: '/novels/$id',
-  getParentRoute: () => AdminRouteRoute,
-} as any)
-const AdminNovelsMutesRoute = AdminNovelsMutesRouteImport.update({
-  id: '/novels/mutes',
-  path: '/novels/mutes',
-  getParentRoute: () => AdminRouteRoute,
-} as any)
-const AdminNovelsNotesRoute = AdminNovelsNotesRouteImport.update({
-  id: '/novels/notes',
-  path: '/novels/notes',
-  getParentRoute: () => AdminRouteRoute,
-} as any)
-const AdminNovelsStatsRoute = AdminNovelsStatsRouteImport.update({
-  id: '/novels/stats',
-  path: '/novels/stats',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminPostsIndexRoute = AdminPostsIndexRouteImport.update({
@@ -413,16 +345,6 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => ApiAuthRoute,
 } as any)
-const PublicNovelsIdIndexRoute = PublicNovelsIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => PublicNovelsIdRouteRoute,
-} as any)
-const PublicNovelsIdReadRoute = PublicNovelsIdReadRouteImport.update({
-  id: '/read',
-  path: '/read',
-  getParentRoute: () => PublicNovelsIdRouteRoute,
-} as any)
 const AdminPostsEditIdRouteRoute = AdminPostsEditIdRouteRouteImport.update({
   id: '/edit/$id',
   path: '/edit/$id',
@@ -450,14 +372,10 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/atom.xml': typeof AtomDotxmlRoute
   '/feed.json': typeof FeedDotjsonRoute
-  '/novel-backup': typeof NovelBackupRoute
-  '/novel-export': typeof NovelExportRoute
-  '/novel-files': typeof NovelFilesRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sw.js': typeof SwDotjsRoute
   '/admin/access': typeof AdminAccessRouteRouteWithChildren
   '/admin/posts': typeof AdminPostsRouteRouteWithChildren
   '/admin/settings': typeof AdminSettingsRouteRouteWithChildren
@@ -481,7 +399,6 @@ export interface FileRoutesByFullPath {
   '/moments/feed.json': typeof MomentsFeedDotjsonRoute
   '/moments/rss.xml': typeof MomentsRssDotxmlRoute
   '/admin/': typeof AdminIndexRoute
-  '/novels/$id': typeof PublicNovelsIdRouteRouteWithChildren
   '/forgot-password': typeof PublicAuthForgotPasswordRoute
   '/login': typeof PublicAuthLoginRoute
   '/register': typeof PublicAuthRegisterRoute
@@ -493,25 +410,17 @@ export interface FileRoutesByFullPath {
   '/post/$slug': typeof PublicPostSlugRoute
   '/admin/access/agent-skill': typeof AdminAccessAgentSkillRoute
   '/admin/access/api-keys': typeof AdminAccessApiKeysRoute
-  '/admin/novels/$id': typeof AdminNovelsIdRoute
-  '/admin/novels/mutes': typeof AdminNovelsMutesRoute
-  '/admin/novels/notes': typeof AdminNovelsNotesRoute
-  '/admin/novels/stats': typeof AdminNovelsStatsRoute
   '/admin/settings/maintenance': typeof AdminSettingsMaintenanceRoute
   '/admin/settings/notifications': typeof AdminSettingsNotificationsRoute
   '/admin/settings/site': typeof AdminSettingsSiteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/moments/': typeof PublicMomentsIndexRoute
-  '/novels/': typeof PublicNovelsIndexRoute
   '/admin/access/': typeof AdminAccessIndexRoute
   '/admin/friend-links/': typeof AdminFriendLinksIndexRoute
   '/admin/media/': typeof AdminMediaIndexRoute
-  '/admin/novels/': typeof AdminNovelsIndexRoute
   '/admin/posts/': typeof AdminPostsIndexRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/posts/edit/$id': typeof AdminPostsEditIdRouteRouteWithChildren
-  '/novels/$id/read': typeof PublicNovelsIdReadRoute
-  '/novels/$id/': typeof PublicNovelsIdIndexRoute
   '/admin/posts/edit/$id/history': typeof AdminPostsEditIdHistoryRoute
   '/admin/posts/edit/$id/': typeof AdminPostsEditIdIndexRoute
   '/admin/posts/edit/$id/history/$revisionId': typeof AdminPostsEditIdHistoryRevisionIdRoute
@@ -519,14 +428,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/atom.xml': typeof AtomDotxmlRoute
   '/feed.json': typeof FeedDotjsonRoute
-  '/novel-backup': typeof NovelBackupRoute
-  '/novel-export': typeof NovelExportRoute
-  '/novel-files': typeof NovelFilesRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sw.js': typeof SwDotjsRoute
   '/': typeof PublicIndexRoute
   '/$': typeof PublicSplatRoute
   '/friend-links': typeof PublicFriendLinksRoute
@@ -559,24 +464,16 @@ export interface FileRoutesByTo {
   '/post/$slug': typeof PublicPostSlugRoute
   '/admin/access/agent-skill': typeof AdminAccessAgentSkillRoute
   '/admin/access/api-keys': typeof AdminAccessApiKeysRoute
-  '/admin/novels/$id': typeof AdminNovelsIdRoute
-  '/admin/novels/mutes': typeof AdminNovelsMutesRoute
-  '/admin/novels/notes': typeof AdminNovelsNotesRoute
-  '/admin/novels/stats': typeof AdminNovelsStatsRoute
   '/admin/settings/maintenance': typeof AdminSettingsMaintenanceRoute
   '/admin/settings/notifications': typeof AdminSettingsNotificationsRoute
   '/admin/settings/site': typeof AdminSettingsSiteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/moments': typeof PublicMomentsIndexRoute
-  '/novels': typeof PublicNovelsIndexRoute
   '/admin/access': typeof AdminAccessIndexRoute
   '/admin/friend-links': typeof AdminFriendLinksIndexRoute
   '/admin/media': typeof AdminMediaIndexRoute
-  '/admin/novels': typeof AdminNovelsIndexRoute
   '/admin/posts': typeof AdminPostsIndexRoute
   '/admin/settings': typeof AdminSettingsIndexRoute
-  '/novels/$id/read': typeof PublicNovelsIdReadRoute
-  '/novels/$id': typeof PublicNovelsIdIndexRoute
   '/admin/posts/edit/$id/history': typeof AdminPostsEditIdHistoryRoute
   '/admin/posts/edit/$id': typeof AdminPostsEditIdIndexRoute
   '/admin/posts/edit/$id/history/$revisionId': typeof AdminPostsEditIdHistoryRevisionIdRoute
@@ -587,14 +484,10 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteRouteWithChildren
   '/atom.xml': typeof AtomDotxmlRoute
   '/feed.json': typeof FeedDotjsonRoute
-  '/novel-backup': typeof NovelBackupRoute
-  '/novel-export': typeof NovelExportRoute
-  '/novel-files': typeof NovelFilesRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sw.js': typeof SwDotjsRoute
   '/_public/_auth': typeof PublicAuthRouteRouteWithChildren
   '/_public/_user': typeof PublicUserRouteRouteWithChildren
   '/admin/access': typeof AdminAccessRouteRouteWithChildren
@@ -621,7 +514,6 @@ export interface FileRoutesById {
   '/moments/rss.xml': typeof MomentsRssDotxmlRoute
   '/_public/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
-  '/_public/novels/$id': typeof PublicNovelsIdRouteRouteWithChildren
   '/_public/_auth/forgot-password': typeof PublicAuthForgotPasswordRoute
   '/_public/_auth/login': typeof PublicAuthLoginRoute
   '/_public/_auth/register': typeof PublicAuthRegisterRoute
@@ -633,25 +525,17 @@ export interface FileRoutesById {
   '/_public/post/$slug': typeof PublicPostSlugRoute
   '/admin/access/agent-skill': typeof AdminAccessAgentSkillRoute
   '/admin/access/api-keys': typeof AdminAccessApiKeysRoute
-  '/admin/novels/$id': typeof AdminNovelsIdRoute
-  '/admin/novels/mutes': typeof AdminNovelsMutesRoute
-  '/admin/novels/notes': typeof AdminNovelsNotesRoute
-  '/admin/novels/stats': typeof AdminNovelsStatsRoute
   '/admin/settings/maintenance': typeof AdminSettingsMaintenanceRoute
   '/admin/settings/notifications': typeof AdminSettingsNotificationsRoute
   '/admin/settings/site': typeof AdminSettingsSiteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_public/moments/': typeof PublicMomentsIndexRoute
-  '/_public/novels/': typeof PublicNovelsIndexRoute
   '/admin/access/': typeof AdminAccessIndexRoute
   '/admin/friend-links/': typeof AdminFriendLinksIndexRoute
   '/admin/media/': typeof AdminMediaIndexRoute
-  '/admin/novels/': typeof AdminNovelsIndexRoute
   '/admin/posts/': typeof AdminPostsIndexRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/posts/edit/$id': typeof AdminPostsEditIdRouteRouteWithChildren
-  '/_public/novels/$id/read': typeof PublicNovelsIdReadRoute
-  '/_public/novels/$id/': typeof PublicNovelsIdIndexRoute
   '/admin/posts/edit/$id/history': typeof AdminPostsEditIdHistoryRoute
   '/admin/posts/edit/$id/': typeof AdminPostsEditIdIndexRoute
   '/admin/posts/edit/$id/history_/$revisionId': typeof AdminPostsEditIdHistoryRevisionIdRoute
@@ -663,14 +547,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atom.xml'
     | '/feed.json'
-    | '/novel-backup'
-    | '/novel-export'
-    | '/novel-files'
     | '/robots.txt'
     | '/rss.xml'
     | '/site.webmanifest'
     | '/sitemap.xml'
-    | '/sw.js'
     | '/admin/access'
     | '/admin/posts'
     | '/admin/settings'
@@ -694,7 +574,6 @@ export interface FileRouteTypes {
     | '/moments/feed.json'
     | '/moments/rss.xml'
     | '/admin/'
-    | '/novels/$id'
     | '/forgot-password'
     | '/login'
     | '/register'
@@ -706,25 +585,17 @@ export interface FileRouteTypes {
     | '/post/$slug'
     | '/admin/access/agent-skill'
     | '/admin/access/api-keys'
-    | '/admin/novels/$id'
-    | '/admin/novels/mutes'
-    | '/admin/novels/notes'
-    | '/admin/novels/stats'
     | '/admin/settings/maintenance'
     | '/admin/settings/notifications'
     | '/admin/settings/site'
     | '/api/auth/$'
     | '/moments/'
-    | '/novels/'
     | '/admin/access/'
     | '/admin/friend-links/'
     | '/admin/media/'
-    | '/admin/novels/'
     | '/admin/posts/'
     | '/admin/settings/'
     | '/admin/posts/edit/$id'
-    | '/novels/$id/read'
-    | '/novels/$id/'
     | '/admin/posts/edit/$id/history'
     | '/admin/posts/edit/$id/'
     | '/admin/posts/edit/$id/history/$revisionId'
@@ -732,14 +603,10 @@ export interface FileRouteTypes {
   to:
     | '/atom.xml'
     | '/feed.json'
-    | '/novel-backup'
-    | '/novel-export'
-    | '/novel-files'
     | '/robots.txt'
     | '/rss.xml'
     | '/site.webmanifest'
     | '/sitemap.xml'
-    | '/sw.js'
     | '/'
     | '/$'
     | '/friend-links'
@@ -772,24 +639,16 @@ export interface FileRouteTypes {
     | '/post/$slug'
     | '/admin/access/agent-skill'
     | '/admin/access/api-keys'
-    | '/admin/novels/$id'
-    | '/admin/novels/mutes'
-    | '/admin/novels/notes'
-    | '/admin/novels/stats'
     | '/admin/settings/maintenance'
     | '/admin/settings/notifications'
     | '/admin/settings/site'
     | '/api/auth/$'
     | '/moments'
-    | '/novels'
     | '/admin/access'
     | '/admin/friend-links'
     | '/admin/media'
-    | '/admin/novels'
     | '/admin/posts'
     | '/admin/settings'
-    | '/novels/$id/read'
-    | '/novels/$id'
     | '/admin/posts/edit/$id/history'
     | '/admin/posts/edit/$id'
     | '/admin/posts/edit/$id/history/$revisionId'
@@ -799,14 +658,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atom.xml'
     | '/feed.json'
-    | '/novel-backup'
-    | '/novel-export'
-    | '/novel-files'
     | '/robots.txt'
     | '/rss.xml'
     | '/site.webmanifest'
     | '/sitemap.xml'
-    | '/sw.js'
     | '/_public/_auth'
     | '/_public/_user'
     | '/admin/access'
@@ -833,7 +688,6 @@ export interface FileRouteTypes {
     | '/moments/rss.xml'
     | '/_public/'
     | '/admin/'
-    | '/_public/novels/$id'
     | '/_public/_auth/forgot-password'
     | '/_public/_auth/login'
     | '/_public/_auth/register'
@@ -845,25 +699,17 @@ export interface FileRouteTypes {
     | '/_public/post/$slug'
     | '/admin/access/agent-skill'
     | '/admin/access/api-keys'
-    | '/admin/novels/$id'
-    | '/admin/novels/mutes'
-    | '/admin/novels/notes'
-    | '/admin/novels/stats'
     | '/admin/settings/maintenance'
     | '/admin/settings/notifications'
     | '/admin/settings/site'
     | '/api/auth/$'
     | '/_public/moments/'
-    | '/_public/novels/'
     | '/admin/access/'
     | '/admin/friend-links/'
     | '/admin/media/'
-    | '/admin/novels/'
     | '/admin/posts/'
     | '/admin/settings/'
     | '/admin/posts/edit/$id'
-    | '/_public/novels/$id/read'
-    | '/_public/novels/$id/'
     | '/admin/posts/edit/$id/history'
     | '/admin/posts/edit/$id/'
     | '/admin/posts/edit/$id/history_/$revisionId'
@@ -874,14 +720,10 @@ export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AtomDotxmlRoute: typeof AtomDotxmlRoute
   FeedDotjsonRoute: typeof FeedDotjsonRoute
-  NovelBackupRoute: typeof NovelBackupRoute
-  NovelExportRoute: typeof NovelExportRoute
-  NovelFilesRoute: typeof NovelFilesRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SiteDotwebmanifestRoute: typeof SiteDotwebmanifestRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  SwDotjsRoute: typeof SwDotjsRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiAuthRoute: typeof ApiAuthRouteWithChildren
   ApiTrackRoute: typeof ApiTrackRoute
@@ -922,27 +764,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeedDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/novel-backup': {
-      id: '/novel-backup'
-      path: '/novel-backup'
-      fullPath: '/novel-backup'
-      preLoaderRoute: typeof NovelBackupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/novel-export': {
-      id: '/novel-export'
-      path: '/novel-export'
-      fullPath: '/novel-export'
-      preLoaderRoute: typeof NovelExportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/novel-files': {
-      id: '/novel-files'
-      path: '/novel-files'
-      fullPath: '/novel-files'
-      preLoaderRoute: typeof NovelFilesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/robots.txt': {
       id: '/robots.txt'
       path: '/robots.txt'
@@ -969,13 +790,6 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sw.js': {
-      id: '/sw.js'
-      path: '/sw.js'
-      fullPath: '/sw.js'
-      preLoaderRoute: typeof SwDotjsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_public/': {
@@ -1223,20 +1037,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicMomentsIdRouteImport
       parentRoute: typeof PublicRouteRoute
     }
-    '/_public/novels/': {
-      id: '/_public/novels/'
-      path: '/novels'
-      fullPath: '/novels/'
-      preLoaderRoute: typeof PublicNovelsIndexRouteImport
-      parentRoute: typeof PublicRouteRoute
-    }
-    '/_public/novels/$id': {
-      id: '/_public/novels/$id'
-      path: '/novels/$id'
-      fullPath: '/novels/$id'
-      preLoaderRoute: typeof PublicNovelsIdRouteRouteImport
-      parentRoute: typeof PublicRouteRoute
-    }
     '/_public/post/$slug': {
       id: '/_public/post/$slug'
       path: '/post/$slug'
@@ -1277,41 +1077,6 @@ declare module '@tanstack/react-router' {
       path: '/media'
       fullPath: '/admin/media/'
       preLoaderRoute: typeof AdminMediaIndexRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
-    '/admin/novels/': {
-      id: '/admin/novels/'
-      path: '/novels'
-      fullPath: '/admin/novels/'
-      preLoaderRoute: typeof AdminNovelsIndexRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
-    '/admin/novels/$id': {
-      id: '/admin/novels/$id'
-      path: '/novels/$id'
-      fullPath: '/admin/novels/$id'
-      preLoaderRoute: typeof AdminNovelsIdRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
-    '/admin/novels/mutes': {
-      id: '/admin/novels/mutes'
-      path: '/novels/mutes'
-      fullPath: '/admin/novels/mutes'
-      preLoaderRoute: typeof AdminNovelsMutesRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
-    '/admin/novels/notes': {
-      id: '/admin/novels/notes'
-      path: '/novels/notes'
-      fullPath: '/admin/novels/notes'
-      preLoaderRoute: typeof AdminNovelsNotesRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
-    '/admin/novels/stats': {
-      id: '/admin/novels/stats'
-      path: '/novels/stats'
-      fullPath: '/admin/novels/stats'
-      preLoaderRoute: typeof AdminNovelsStatsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/posts/': {
@@ -1355,20 +1120,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof ApiAuthRoute
-    }
-    '/_public/novels/$id/': {
-      id: '/_public/novels/$id/'
-      path: '/'
-      fullPath: '/novels/$id/'
-      preLoaderRoute: typeof PublicNovelsIdIndexRouteImport
-      parentRoute: typeof PublicNovelsIdRouteRoute
-    }
-    '/_public/novels/$id/read': {
-      id: '/_public/novels/$id/read'
-      path: '/read'
-      fullPath: '/novels/$id/read'
-      preLoaderRoute: typeof PublicNovelsIdReadRouteImport
-      parentRoute: typeof PublicNovelsIdRouteRoute
     }
     '/admin/posts/edit/$id': {
       id: '/admin/posts/edit/$id'
@@ -1435,19 +1186,6 @@ const PublicUserRouteRouteWithChildren = PublicUserRouteRoute._addFileChildren(
   PublicUserRouteRouteChildren,
 )
 
-interface PublicNovelsIdRouteRouteChildren {
-  PublicNovelsIdReadRoute: typeof PublicNovelsIdReadRoute
-  PublicNovelsIdIndexRoute: typeof PublicNovelsIdIndexRoute
-}
-
-const PublicNovelsIdRouteRouteChildren: PublicNovelsIdRouteRouteChildren = {
-  PublicNovelsIdReadRoute: PublicNovelsIdReadRoute,
-  PublicNovelsIdIndexRoute: PublicNovelsIdIndexRoute,
-}
-
-const PublicNovelsIdRouteRouteWithChildren =
-  PublicNovelsIdRouteRoute._addFileChildren(PublicNovelsIdRouteRouteChildren)
-
 interface PublicRouteRouteChildren {
   PublicAuthRouteRoute: typeof PublicAuthRouteRouteWithChildren
   PublicUserRouteRoute: typeof PublicUserRouteRouteWithChildren
@@ -1457,11 +1195,9 @@ interface PublicRouteRouteChildren {
   PublicSearchRoute: typeof PublicSearchRoute
   PublicUnsubscribeRoute: typeof PublicUnsubscribeRoute
   PublicIndexRoute: typeof PublicIndexRoute
-  PublicNovelsIdRouteRoute: typeof PublicNovelsIdRouteRouteWithChildren
   PublicMomentsIdRoute: typeof PublicMomentsIdRoute
   PublicPostSlugRoute: typeof PublicPostSlugRoute
   PublicMomentsIndexRoute: typeof PublicMomentsIndexRoute
-  PublicNovelsIndexRoute: typeof PublicNovelsIndexRoute
 }
 
 const PublicRouteRouteChildren: PublicRouteRouteChildren = {
@@ -1473,11 +1209,9 @@ const PublicRouteRouteChildren: PublicRouteRouteChildren = {
   PublicSearchRoute: PublicSearchRoute,
   PublicUnsubscribeRoute: PublicUnsubscribeRoute,
   PublicIndexRoute: PublicIndexRoute,
-  PublicNovelsIdRouteRoute: PublicNovelsIdRouteRouteWithChildren,
   PublicMomentsIdRoute: PublicMomentsIdRoute,
   PublicPostSlugRoute: PublicPostSlugRoute,
   PublicMomentsIndexRoute: PublicMomentsIndexRoute,
-  PublicNovelsIndexRoute: PublicNovelsIndexRoute,
 }
 
 const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
@@ -1559,13 +1293,8 @@ interface AdminRouteRouteChildren {
   AdminPersonalizeRoute: typeof AdminPersonalizeRoute
   AdminTaxonomyRoute: typeof AdminTaxonomyRoute
   AdminIndexRoute: typeof AdminIndexRoute
-  AdminNovelsIdRoute: typeof AdminNovelsIdRoute
-  AdminNovelsMutesRoute: typeof AdminNovelsMutesRoute
-  AdminNovelsNotesRoute: typeof AdminNovelsNotesRoute
-  AdminNovelsStatsRoute: typeof AdminNovelsStatsRoute
   AdminFriendLinksIndexRoute: typeof AdminFriendLinksIndexRoute
   AdminMediaIndexRoute: typeof AdminMediaIndexRoute
-  AdminNovelsIndexRoute: typeof AdminNovelsIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
@@ -1579,13 +1308,8 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminPersonalizeRoute: AdminPersonalizeRoute,
   AdminTaxonomyRoute: AdminTaxonomyRoute,
   AdminIndexRoute: AdminIndexRoute,
-  AdminNovelsIdRoute: AdminNovelsIdRoute,
-  AdminNovelsMutesRoute: AdminNovelsMutesRoute,
-  AdminNovelsNotesRoute: AdminNovelsNotesRoute,
-  AdminNovelsStatsRoute: AdminNovelsStatsRoute,
   AdminFriendLinksIndexRoute: AdminFriendLinksIndexRoute,
   AdminMediaIndexRoute: AdminMediaIndexRoute,
-  AdminNovelsIndexRoute: AdminNovelsIndexRoute,
 }
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
@@ -1608,14 +1332,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   AtomDotxmlRoute: AtomDotxmlRoute,
   FeedDotjsonRoute: FeedDotjsonRoute,
-  NovelBackupRoute: NovelBackupRoute,
-  NovelExportRoute: NovelExportRoute,
-  NovelFilesRoute: NovelFilesRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SiteDotwebmanifestRoute: SiteDotwebmanifestRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  SwDotjsRoute: SwDotjsRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiAuthRoute: ApiAuthRouteWithChildren,
   ApiTrackRoute: ApiTrackRoute,

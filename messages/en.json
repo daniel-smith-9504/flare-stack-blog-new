@@ -37,7 +37,10 @@
   "admin_comments_handle_all": "Mark all as handled",
   "admin_comments_handle_all_desc": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "This comment will leave the list awaiting reply. The comment itself stays, and no one is notified.",
         "count=*": "These {formattedCountEn} comments will leave the list awaiting reply. The comments themselves stay, and no one is notified."
@@ -47,7 +50,10 @@
   "admin_comments_handle_all_title": "Mark all as handled?",
   "admin_comments_handled_all": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "Marked {formattedCountEn} comment as handled",
         "count=*": "Marked {formattedCountEn} comments as handled"
@@ -297,7 +303,10 @@
   "agent_skill_pair_revoked": "Access revoked for “{name}”",
   "agent_skill_pair_valid_until": [
     {
-      "declarations": ["input time", "local formattedTimeEn = time: datetime hour=2-digit minute=2-digit"],
+      "declarations": [
+        "input time",
+        "local formattedTimeEn = time: datetime hour=2-digit minute=2-digit"
+      ],
       "match": {
         "time=*": "Valid until {formattedTimeEn}"
       }
@@ -442,7 +451,10 @@
   "dashboard_stat_comments": "Comments",
   "dashboard_stat_comments_recent": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "+{formattedCountEn} in the last 7 days",
         "count=*": "+{formattedCountEn} in the last 7 days"
@@ -451,7 +463,10 @@
   ],
   "dashboard_stat_drafts": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "{formattedCountEn} draft",
         "count=*": "{formattedCountEn} drafts"
@@ -461,7 +476,10 @@
   "dashboard_stat_friend_links": "Friend links",
   "dashboard_stat_friend_links_pending": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "{formattedCountEn} awaiting review",
         "count=*": "{formattedCountEn} awaiting review"
@@ -484,7 +502,9 @@
   "editor_action_slug_set": "URL Slug Set",
   "editor_action_slug_set_desc": [
     {
-      "declarations": ["input slug"],
+      "declarations": [
+        "input slug"
+      ],
       "match": {
         "slug=*": "URL slug set to \"{slug}\""
       }
@@ -670,7 +690,9 @@
   "editor_status_save_error": "Save failed",
   "editor_status_saved": [
     {
-      "declarations": ["input time"],
+      "declarations": [
+        "input time"
+      ],
       "match": {
         "time=*": "Saved {time}"
       }
@@ -806,7 +828,10 @@
   "footer_powered_by": "Powered by",
   "format_date": [
     {
-      "declarations": ["input date", "local formattedDateEn = date: datetime year=numeric month=2-digit day=2-digit"],
+      "declarations": [
+        "input date",
+        "local formattedDateEn = date: datetime year=numeric month=2-digit day=2-digit"
+      ],
       "match": {
         "date=*": "{formattedDateEn}"
       }
@@ -814,7 +839,10 @@
   ],
   "format_datetime": [
     {
-      "declarations": ["input date", "local formattedDateTimeEn = date: datetime year=numeric month=2-digit day=2-digit hour=2-digit minute=2-digit"],
+      "declarations": [
+        "input date",
+        "local formattedDateTimeEn = date: datetime year=numeric month=2-digit day=2-digit hour=2-digit minute=2-digit"
+      ],
       "match": {
         "date=*": "{formattedDateTimeEn}"
       }
@@ -822,7 +850,10 @@
   ],
   "format_month_day_time": [
     {
-      "declarations": ["input date", "local formattedDateTimeEn = date: datetime month=2-digit day=2-digit hour=2-digit minute=2-digit hour12=true"],
+      "declarations": [
+        "input date",
+        "local formattedDateTimeEn = date: datetime month=2-digit day=2-digit hour=2-digit minute=2-digit hour12=true"
+      ],
       "match": {
         "date=*": "{formattedDateTimeEn}"
       }
@@ -861,7 +892,9 @@
   "friend_link_validation_required": "Site name is required",
   "friend_link_validation_too_long": [
     {
-      "declarations": ["input max"],
+      "declarations": [
+        "input max"
+      ],
       "match": {
         "max=*": "Maximum {max} characters"
       }
@@ -994,7 +1027,13 @@
   "media_delete_title": "Delete image",
   "media_delete_with_revisions": [
     {
-      "declarations": ["input name", "input posts", "input revisions", "local formattedPostsEn = posts: number", "local formattedRevisionsEn = revisions: number"],
+      "declarations": [
+        "input name",
+        "input posts",
+        "input revisions",
+        "local formattedPostsEn = posts: number",
+        "local formattedRevisionsEn = revisions: number"
+      ],
       "match": {
         "posts=1, revisions=1": "This permanently deletes \"{name}\" and the earlier version of 1 post that uses it. The post's current draft and published page are not affected. This cannot be undone.",
         "posts=1, revisions=*": "This permanently deletes \"{name}\" and the {formattedRevisionsEn} earlier versions of 1 post that use it. The post's current draft and published page are not affected. This cannot be undone.",
@@ -1005,7 +1044,10 @@
   "media_deleted": "Deleted",
   "media_deleted_with_revisions": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "Deleted the image and {formattedCountEn} earlier version",
         "count=*": "Deleted the image and {formattedCountEn} earlier versions"
@@ -1057,7 +1099,9 @@
   "media_upload": "Upload",
   "media_upload_fail": [
     {
-      "declarations": ["input name"],
+      "declarations": [
+        "input name"
+      ],
       "match": {
         "name=*": "Upload failed: {name}"
       }
@@ -1242,7 +1286,10 @@
   "post_video_player_direct": "Video player",
   "post_views_count": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "{formattedCountEn} view",
         "count=*": "{formattedCountEn} views"
@@ -1251,7 +1298,10 @@
   ],
   "post_word_count": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "About {formattedCountEn} word",
         "count=*": "About {formattedCountEn} words"
@@ -1262,7 +1312,10 @@
   "posts_category_not_found_title": "Category “{name}” does not exist",
   "posts_count": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "{formattedCountEn} post",
         "count=*": "{formattedCountEn} posts"
@@ -1291,17 +1344,10 @@
   "profile_notify_unavailable": "Email notifications are not enabled on this site",
   "profile_title": "Profile",
   "profile_reading_title": "Reading history",
-  "profile_reading_intro": "The articles and novels you open appear here.",
+  "profile_reading_intro": "The articles you open appear here.",
   "profile_reading_posts": "Articles",
-  "profile_reading_novels": "Novels",
-  "profile_reading_time": "Novel reading time",
   "profile_reading_recent_posts": "Recently read articles",
-  "profile_reading_recent_novels": "Recently read novels",
-  "profile_reading_minutes": "{minutes} min",
-  "profile_reading_hours": "{hours} h {minutes} min",
-  "profile_reading_chapter": "Chapter {chapter} of {total}",
   "profile_reading_no_posts": "No articles read yet",
-  "profile_reading_no_novels": "No novels read yet",
   "profile_reading_loading": "Loading your reading history…",
   "profile_reading_failed": "Could not load your reading history.",
   "profile_toast_profile_updated": "Profile updated",
@@ -1311,7 +1357,10 @@
   "profile_validation_name_min": "Nickname must be at least 2 characters",
   "read_time": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "{formattedCountEn} minute",
         "count=*": "{formattedCountEn} minutes"
@@ -1322,7 +1371,9 @@
   "request_error_permission_denied_title": "Permission Denied",
   "request_error_rate_limited_desc": [
     {
-      "declarations": ["input seconds"],
+      "declarations": [
+        "input seconds"
+      ],
       "match": {
         "seconds=*": "Please try again in {seconds} seconds."
       }
@@ -1343,7 +1394,9 @@
   "search_no_results": "No results found",
   "search_no_results_with_query": [
     {
-      "declarations": ["input query"],
+      "declarations": [
+        "input query"
+      ],
       "match": {
         "query=*": "No posts found matching \"{query}\". Try searching with different keywords."
       }
@@ -1540,7 +1593,9 @@
   "settings_site_validation_nav_label_required": "Please enter a link name",
   "settings_site_validation_too_long": [
     {
-      "declarations": ["input max"],
+      "declarations": [
+        "input max"
+      ],
       "match": {
         "max=*": "Maximum {max} characters"
       }
@@ -1656,7 +1711,10 @@
   "theme_sidebar_toc_rail": "In the sidebar",
   "time_ago_days": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "{formattedCountEn}d ago",
         "count=*": "{formattedCountEn}d ago"
@@ -1665,7 +1723,10 @@
   ],
   "time_ago_hours": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "{formattedCountEn}h ago",
         "count=*": "{formattedCountEn}h ago"
@@ -1675,7 +1736,10 @@
   "time_ago_just_now": "just now",
   "time_ago_minutes": [
     {
-      "declarations": ["input count", "local formattedCountEn = count: number"],
+      "declarations": [
+        "input count",
+        "local formattedCountEn = count: number"
+      ],
       "match": {
         "count=1": "{formattedCountEn}m ago",
         "count=*": "{formattedCountEn}m ago"
@@ -1703,190 +1767,6 @@
   "webhook_title_friend_link_submitted": "Blog notification · Friend link request",
   "webhook_title_reply": "Blog notification · Comment reply",
   "widget_more": "More",
-  "nav_novels": "Novels",
-  "novels_title": "Novel Shelf",
-  "novels_description": "Pick a book and read for a while.",
-  "novels_empty": "The shelf is empty",
-  "novels_empty_hint": "Books appear here once an Admin uploads an EPUB or TXT file.",
-  "novels_no_description": "No description yet.",
-  "novels_chapters_count": "{count} chapters",
-  "novels_words_count": "{count} words",
-  "novels_page_prev": "Previous",
-  "novels_page_next": "Next",
-  "novels_page_of": "Page {page} of {totalPages}",
-  "novels_back_to_shelf": "Back to the shelf",
-  "novels_by_author": "By {author}",
-  "novels_continue_reading": "Continue reading",
-  "novels_start_reading": "Start reading",
-  "novels_resume_at": "You stopped at chapter {chapter}",
-  "novels_chapter_list": "Contents",
-  "novels_chapter_number": "Chapter {order}",
-  "novels_chapter_words": "{count} words",
-  "novels_unknown_author": "Unknown author",
-  "novels_reader_back": "Back to the book",
-  "novels_reader_toc": "Contents",
-  "novels_reader_chapter_of": "Chapter {order} of {count}",
-  "novels_reader_settings": "Reading settings",
-  "novels_reader_theme": "Background",
-  "novels_reader_theme_light": "Light",
-  "novels_reader_theme_sepia": "Sepia",
-  "novels_reader_theme_dark": "Dark",
-  "novels_reader_theme_green": "Green",
-  "novels_reader_theme_blue": "Blue",
-  "novels_reader_mode": "Reading mode",
-  "novels_reader_mode_scroll": "Scroll",
-  "novels_reader_mode_paged": "Paged",
-  "novels_reader_page_width": "Page width",
-  "novels_reader_immersive": "Immersive",
-  "novels_reader_exit_immersive": "Exit immersive",
-  "novels_reader_page_prev": "Previous page",
-  "novels_reader_page_next": "Next page",
-  "novels_bookmark": "Bookmark",
-  "novels_bookmarked": "Bookmarked",
-  "novels_bookmark_added": "Bookmark added",
-  "novels_bookmark_removed": "Bookmark removed",
-  "novels_bookmarks": "My bookmarks",
-  "novels_notes_sort_newest": "Newest",
-  "novels_notes_sort_hottest": "Hottest",
-  "novels_note_report": "Report",
-  "novels_note_reported": "Reported; an admin will review it",
-  "novels_note_report_failed": "The report failed",
-  "novels_note_voted": "Vote recorded",
-  "novels_note_vote_failed": "The vote failed",
-  "novels_note_vote_prompt": "Community vote:",
-  "novels_note_remove": "Remove",
-  "novels_note_keep": "Keep",
-  "novels_note_login_required": "Sign in first",
-  "novels_note_collapse": "Show less",
-  "novels_note_expand": "Show more",
-  "novels_muted_permanent": "You are muted and cannot post highlights.",
-  "novels_muted_until": "You are muted until {until}.",
-  "novels_reader_font_size": "Text size",
-  "novels_reader_line_height": "Line height",
-  "novels_reader_font": "Font",
-  "novels_reader_font_serif": "Serif",
-  "novels_reader_font_sans": "Sans",
-  "novels_reader_select_hint": "Select text to highlight it and take a note.",
-  "novels_reader_prev": "Previous",
-  "novels_reader_next": "Next",
-  "novels_reader_my_notes": "My highlights",
-  "novels_reader_no_notes": "No highlights yet. Select some text to start.",
-  "novels_public": "Public",
-  "novels_private": "Only me",
-  "novels_note_delete_confirm": "Delete this highlight?",
-  "novels_reader_delete": "Delete",
-  "novels_reader_public_notes": "Public highlights",
-  "novels_reader_no_public_notes": "No one has shared a highlight here yet.",
-  "novels_reader_cancel": "Cancel",
-  "novels_reader_note_placeholder": "Add a note (optional)",
-  "novels_share_public": "Share publicly",
-  "novels_reader_save_note": "Save highlight",
-  "novels_note_saved": "Highlight saved",
-  "novels_note_failed": "Could not save the highlight. Try again.",
-  "admin_sidebar_novels": "Novels",
-  "admin_novels_title": "Novels",
-  "admin_novels_description": "Upload EPUB or TXT files, or import free public-domain books from Project Gutenberg.",
-  "admin_novels_upload": "Upload a novel",
-  "admin_novels_upload_hint": "EPUB and TXT (UTF-8 / GBK) up to 30 MB; chapters are parsed in the background.",
-  "admin_novels_uploading": "Uploading…",
-  "admin_novels_choose": "Choose a file",
-  "admin_novels_uploaded": "Added to the import queue",
-  "admin_novels_upload_failed": "Upload failed. Try again.",
-  "admin_novels_gutenberg": "Project Gutenberg",
-  "admin_novels_gutenberg_hint": "Search free public-domain books; the EPUB is downloaded and parsed automatically.",
-  "admin_novels_search_placeholder": "Title or author",
-  "admin_novels_search": "Search",
-  "admin_novels_no_results": "No books found",
-  "admin_novels_import": "Import",
-  "admin_novels_imported": "Import started",
-  "admin_novels_import_failed": "Import failed. Try again later.",
-  "admin_novels_cover": "Cover",
-  "admin_novels_cover_saved": "Cover updated",
-  "admin_novels_cover_failed": "Could not update the cover. Try again.",
-  "admin_novels_rename": "Rename",
-  "admin_novels_rename_prompt": "Enter the new title",
-  "admin_novels_rename_saved": "Title updated; the URL changes with it",
-  "admin_novels_rename_failed": "Could not update the title. Try again",
-  "admin_novels_backup_export": "Export backup",
-  "admin_novels_backup_restore": "Restore backup",
-  "admin_novels_backup_restoring": "Restoring…",
-  "admin_novels_backup_confirm": "Restoring adds books and does not overwrite existing ones. Continue?",
-  "admin_novels_backup_restored": "Backup restored",
-  "admin_novels_backup_failed": "The backup could not be restored",
-  "admin_novel_chapters_title": "Chapters",
-  "admin_novel_chapters_description": "Add, edit, delete and reorder chapters; export one chapter or the whole book.",
-  "admin_novel_chapters_empty": "No chapters yet",
-  "admin_novel_chapters_add": "Add chapter",
-  "admin_novel_chapters_edit": "Edit chapter {order}",
-  "admin_novel_chapters_cancel": "Cancel",
-  "admin_novel_chapters_save": "Save",
-  "admin_novel_chapters_saved": "Chapter saved",
-  "admin_novel_chapters_save_failed": "The chapter could not be saved",
-  "admin_novel_chapters_loading": "Loading the text…",
-  "admin_novel_chapters_title_placeholder": "Chapter title",
-  "admin_novel_chapters_title_label": "Chapter title",
-  "admin_novel_chapters_content_placeholder": "Chapter text",
-  "admin_novel_chapters_content_label": "Chapter text",
-  "admin_novel_chapters_export_book": "Export book",
-  "admin_novel_chapters_export": "Export chapter",
-  "admin_novel_chapters_move_up": "Move up",
-  "admin_novel_chapters_move_down": "Move down",
-  "admin_novel_chapters_delete": "Delete",
-  "admin_novel_chapters_delete_confirm": "Delete this chapter?",
-  "admin_novel_chapters_delete_many_confirm": "Delete the {count} selected chapters?",
-  "admin_novel_chapters_delete_selected": "Delete {count}",
-  "admin_novel_chapters_select": "Select chapter {order}",
-  "admin_novel_stats_title": "Reading report",
-  "admin_novel_stats_description": "Uses the site's existing page-view tracking for novel views, reading time and popular chapters.",
-  "admin_novel_stats_days": "Last {days} days",
-  "admin_novel_stats_views": "Views",
-  "admin_novel_stats_visitors": "Readers",
-  "admin_novel_stats_minutes": "Reading minutes",
-  "admin_novel_stats_words": "Words read",
-  "admin_novel_stats_daily": "Daily views",
-  "admin_novel_stats_top_books": "Popular books",
-  "admin_novel_stats_top_chapters": "Popular chapters",
-  "admin_novel_stats_empty": "No data yet",
-  "admin_novel_notes_title": "Highlights",
-  "admin_novel_notes_description": "Review reported shared highlights, community votes, and remove or restore them.",
-  "admin_novel_notes_status_visible": "Visible",
-  "admin_novel_notes_status_removed": "Removed",
-  "admin_novel_notes_status_all": "All",
-  "admin_novel_notes_empty": "No highlights",
-  "admin_novel_notes_likes": "{count} likes",
-  "admin_novel_notes_votes": "Votes remove {remove} / keep {keep}",
-  "admin_novel_notes_remove_reason": "Removal reason: {reason}",
-  "admin_novel_notes_remove": "Remove",
-  "admin_novel_notes_restore": "Restore",
-  "admin_novel_notes_removed": "Highlight removed",
-  "admin_novel_notes_restored": "Highlight restored",
-  "admin_novel_notes_failed": "The change failed",
-  "admin_novel_mutes_title": "Mutes",
-  "admin_novel_mutes_description": "Readers muted for highlights, with an early release.",
-  "admin_novel_mutes_active": "Active",
-  "admin_novel_mutes_all": "All",
-  "admin_novel_mutes_empty": "No reader is muted right now.",
-  "admin_novel_mutes_empty_all": "No mutes have been issued.",
-  "admin_novel_mutes_level": "Strike {level}",
-  "admin_novel_mutes_permanent": "Permanent",
-  "admin_novel_mutes_until": "Until {until}",
-  "admin_novel_mutes_expired": "Ended",
-  "admin_novel_mutes_reason": "Reason: {reason}",
-  "admin_novel_mutes_unmute": "Lift mute",
-  "admin_novel_mutes_unmute_confirm": "Lift this reader's mute now?",
-  "admin_novel_mutes_unmuted": "Mute lifted",
-  "admin_novel_mutes_failed": "Action failed",
-  "admin_novel_notes_reason": "Removal reason (optional)",
-  "admin_novels_search_failed": "The book source is unavailable right now.",
-  "admin_novels_empty": "No novels yet",
-  "admin_novels_view": "View",
-  "admin_novels_retry": "Retry",
-  "admin_novels_delete": "Delete",
-  "admin_novels_delete_confirm": "Delete this book and all its chapters?",
-  "admin_novels_status_pending": "Waiting",
-  "admin_novels_status_parsing": "Parsing",
-  "admin_novels_status_ready": "Ready",
-  "admin_novels_status_failed": "Failed",
   "auth_error_user_already_exists": "This email has already been registered.",
   "auth_error_invalid_token": "The link is invalid or has expired.",
   "auth_error_credential_not_found": "This account is not linked to the requested sign-in method.",
