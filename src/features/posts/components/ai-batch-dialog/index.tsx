@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { m } from "@/paraglide/messages";
 import { orpc, orpcClient } from "@/lib/orpc";
 import { toast } from "@/lib/toast";
+import { selectAiBatchTargets } from "./selection";
 import "./ai-batch-dialog.css";
 
 interface AiBatchDialogProps {
@@ -71,12 +72,11 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
   const running = run.status === "running";
   const done = run.status === "done";
   const data = targets.data;
-  const pendingPosts =
-    data?.posts.filter(
-      (post) =>
-        (regenerateSummary || !post.hasSummary) &&
-        (regenerateTags || !post.hasTags),
-    ) ?? [];
+  const pendingPosts = selectAiBatchTargets(
+    data?.posts ?? [],
+    regenerateSummary,
+    regenerateTags,
+  );
   const canStart =
     !!data && !targets.isFetching && pendingPosts.length > 0 && !running;
 
@@ -91,10 +91,10 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
 
   const start = async () => {
     if (!data || running) return;
-    const queue = data.posts.filter(
-      (post) =>
-        (regenerateSummary || !post.hasSummary) &&
-        (regenerateTags || !post.hasTags),
+    const queue = selectAiBatchTargets(
+      data.posts,
+      regenerateSummary,
+      regenerateTags,
     );
     if (queue.length === 0) return;
 
