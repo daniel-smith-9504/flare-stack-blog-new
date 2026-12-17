@@ -34,7 +34,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** A view of `postSlug`, recorded `daysAgo` days back. */
 function view(postSlug: string | null, daysAgo = 0) {
   return {
-    path: postSlug ? `/post/${postSlug}` : "/",
+    // A non-Post page; the home page is never counted in the statistics.
+    path: postSlug ? `/post/${postSlug}` : "/about",
     postSlug,
     visitorId: `anon:${crypto.randomUUID()}`,
     country: null,

@@ -1,6 +1,9 @@
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
-import { listTopPostsByViews } from "@/features/analytics/data/analytics.data";
+import {
+  deleteAllPageViews,
+  listTopPostsByViews,
+} from "@/features/analytics/data/analytics.data";
 import { getAnalyticsReport } from "@/features/analytics/service/analytics.service";
 import { getDb } from "@/lib/db";
 import { PageViewsTable, PostsTable } from "@/lib/db/schema";
@@ -99,6 +102,28 @@ describe("Site analytics", () => {
       slug: "alpha",
       views: 1,
     });
+  });
+
+  it("leaves the home page out of every figure", async () => {
+    await visit({ path: "/" });
+    await visit({ path: "/posts" });
+
+    const data = await report();
+
+    expect(data.summary.views).toBe(1);
+    expect(data.topPages).toEqual([{ path: "/posts", views: 1 }]);
+    expect(data.daily.at(-1)?.views).toBe(1);
+  });
+
+  it("deletes every recorded view", async () => {
+    await visit({ path: "/posts" });
+    await visit({ path: "/about" });
+
+    expect(await deleteAllPageViews(db)).toBe(2);
+
+    const data = await report();
+    expect(data.summary).toEqual({ views: 0, visitors: 0 });
+    expect(data.topPages).toEqual([]);
   });
 
   it("leaves the window empty when nothing was recorded", async () => {

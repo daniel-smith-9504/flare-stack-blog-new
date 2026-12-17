@@ -14,7 +14,9 @@ describe("normalizeTrackedPath", () => {
   it("drops the query and the trailing slash", () => {
     expect(normalizeTrackedPath("/posts/?page=2")).toBe("/posts");
     expect(normalizeTrackedPath("/post/alpha")).toBe("/post/alpha");
-    expect(normalizeTrackedPath("/")).toBe("/");
+    expect(normalizeTrackedPath("/")).toBeNull();
+    expect(normalizeTrackedPath("/?from=share")).toBeNull();
+    expect(normalizeTrackedPath("/post/alpha/?ref=home")).toBe("/post/alpha");
   });
 
   it("refuses anything that is not a public page", () => {

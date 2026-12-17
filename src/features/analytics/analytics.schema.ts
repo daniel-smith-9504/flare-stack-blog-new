@@ -75,6 +75,12 @@ export const AnalyticsReportSchema = z.object({
   devices: z.array(AnalyticsDeviceCountSchema),
 });
 
+export const ResetAnalyticsResultSchema = z.object({
+  success: z
+    .boolean()
+    .describe("True once every recorded page view is deleted."),
+});
+
 export type AnalyticsInput = z.infer<typeof AnalyticsInputSchema>;
 export type AnalyticsReport = z.infer<typeof AnalyticsReportSchema>;
 export type AnalyticsDevice = z.infer<typeof AnalyticsDeviceSchema>;

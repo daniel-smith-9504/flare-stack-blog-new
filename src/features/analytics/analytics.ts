@@ -34,6 +34,8 @@ export function normalizeTrackedPath(raw: unknown): string | null {
 
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   if (path.length > 300) return null;
+  // The home page is not a page view the admin's statistics count.
+  if (path === "/") return null;
   if (
     UNTRACKED_PREFIXES.some(
       (prefix) => path === prefix || path.startsWith(`${prefix}/`),

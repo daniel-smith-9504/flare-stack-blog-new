@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, isNotNull, lt, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, lt, ne, sql } from "drizzle-orm";
 import type { AnalyticsReport } from "@/features/analytics/analytics.schema";
 import type {
   PostPopularityDailyViews,
@@ -32,6 +32,12 @@ export async function insertPageView(db: DB, view: PageViewRow): Promise<void> {
   await db.insert(PageViewsTable).values(view);
 }
 
+/** Deletes every recorded page view. Returns how many rows were removed. */
+export async function deleteAllPageViews(db: DB): Promise<number> {
+  const result = await db.delete(PageViewsTable);
+  return result.meta.changes ?? 0;
+}
+
 /** Path totals of a window, the shape post popularity ranks from. */
 export async function countPathMetrics(
   db: DB,
@@ -44,6 +50,7 @@ export async function countPathMetrics(
       and(
         gte(PageViewsTable.createdAt, window.since),
         lt(PageViewsTable.createdAt, window.until),
+        ne(PageViewsTable.path, "/"),
       ),
     )
     .groupBy(PageViewsTable.path);
@@ -86,6 +93,7 @@ export async function countDailyViews(
       and(
         gte(PageViewsTable.createdAt, window.since),
         lt(PageViewsTable.createdAt, window.until),
+        ne(PageViewsTable.path, "/"),
       ),
     )
     .groupBy(dayBucket)
@@ -135,6 +143,7 @@ export async function readAnalyticsReport(
   const inWindow = and(
     gte(PageViewsTable.createdAt, window.since),
     lt(PageViewsTable.createdAt, window.until),
+    ne(PageViewsTable.path, "/"),
   );
   const publicTitle = sql<
     string | null

@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import ConfirmationModal from "@/components/ui/confirmation-modal";
 import { TrendChart } from "@/features/dashboard/components/trend-chart";
 import { formatCount } from "@/features/dashboard/components/format";
 import type {
@@ -11,6 +12,8 @@ import {
   analyticsQuery,
   type AnalyticsDays,
 } from "@/features/analytics/queries";
+import { orpc, orpcClient } from "@/lib/orpc";
+import { toast } from "@/lib/toast";
 import { m } from "@/paraglide/messages";
 import "./analytics.css";
 
@@ -21,40 +24,84 @@ const RANGES: ReadonlyArray<AnalyticsDays> = [7, 30, 90];
  * every reading comes from the `page_views` table of the site's own D1.
  */
 export function AnalyticsPage() {
+  const queryClient = useQueryClient();
   const [days, setDays] = useState<AnalyticsDays>(30);
+  const [resetOpen, setResetOpen] = useState(false);
   const { data, isFetching } = useQuery(analyticsQuery(days));
+  const resetMutation = useMutation({
+    mutationFn: () => orpcClient.analytics.reset(),
+    onSuccess: async () => {
+      setResetOpen(false);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: orpc.analytics.key() }),
+        queryClient.invalidateQueries({ queryKey: orpc.dashboard.key() }),
+        queryClient.invalidateQueries({ queryKey: orpc.postPopularity.key() }),
+        queryClient.invalidateQueries({ queryKey: orpc.posts.key() }),
+      ]);
+      toast.success(m.admin_analytics_reset_done());
+    },
+    onError: () => {
+      setResetOpen(false);
+      toast.error(m.admin_analytics_reset_failed());
+    },
+  });
 
   return (
-    <div className="analytics-scroll">
-      <div className="analytics" data-fetching={isFetching ? "" : undefined}>
-        <header className="analytics-head">
-          <div>
-            <h1 className="analytics-title">{m.admin_analytics_title()}</h1>
-            <p className="analytics-description">
-              {m.admin_analytics_description({ days })}
-            </p>
-          </div>
-          <div className="analytics-ranges" role="group">
-            {RANGES.map((range) => (
+    <>
+      <div className="analytics-scroll">
+        <div className="analytics" data-fetching={isFetching ? "" : undefined}>
+          <header className="analytics-head">
+            <div>
+              <h1 className="analytics-title">{m.admin_analytics_title()}</h1>
+              <p className="analytics-description">
+                {m.admin_analytics_description({ days })}
+              </p>
+            </div>
+            <div className="analytics-actions">
+              <div className="analytics-ranges" role="group">
+                {RANGES.map((range) => (
+                  <Button
+                    key={range}
+                    size="xs"
+                    variant={range === days ? "ink" : "quiet"}
+                    onClick={() => setDays(range)}
+                  >
+                    {m.admin_analytics_range({ days: range })}
+                  </Button>
+                ))}
+              </div>
               <Button
-                key={range}
                 size="xs"
-                variant={range === days ? "ink" : "quiet"}
-                onClick={() => setDays(range)}
+                variant="plain"
+                tone="danger"
+                onClick={() => setResetOpen(true)}
               >
-                {m.admin_analytics_range({ days: range })}
+                {m.admin_analytics_reset()}
               </Button>
-            ))}
-          </div>
-        </header>
+            </div>
+          </header>
 
-        {data ? (
-          <Report report={data} />
-        ) : (
-          <p className="analytics-empty">{m.admin_analytics_loading()}</p>
-        )}
+          {data ? (
+            <Report report={data} />
+          ) : (
+            <p className="analytics-empty">{m.admin_analytics_loading()}</p>
+          )}
+        </div>
       </div>
-    </div>
+      <ConfirmationModal
+        isOpen={resetOpen}
+        onClose={() => {
+          if (!resetMutation.isPending) setResetOpen(false);
+        }}
+        onConfirm={() => resetMutation.mutate()}
+        title={m.admin_analytics_reset_title()}
+        message={m.admin_analytics_reset_confirm()}
+        confirmLabel={m.admin_analytics_reset_confirm_action()}
+        isDanger
+        isLoading={resetMutation.isPending}
+        loadingLabel={m.admin_analytics_resetting()}
+      />
+    </>
   );
 }
 

@@ -329,18 +329,6 @@
       }
     }
   },
-  "readingHistory": {
-    "reading": {
-      "~orpc": {
-        "errorMap": {},
-        "meta": {},
-        "route": {
-          "method": "GET",
-          "path": "/profile/reading"
-        }
-      }
-    }
-  },
   "tags": {
     "list": {
       "~orpc": {
@@ -1123,6 +1111,16 @@
         "route": {
           "method": "GET",
           "path": "/admin/analytics"
+        }
+      }
+    },
+    "reset": {
+      "~orpc": {
+        "errorMap": {},
+        "meta": {},
+        "route": {
+          "method": "POST",
+          "path": "/admin/analytics/reset"
         }
       }
     }

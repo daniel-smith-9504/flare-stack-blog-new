@@ -22,10 +22,6 @@ import tagsRouter from "@/features/tags/server/router";
 export const router = {
   posts: postsRouter,
   moments: momentsRouter,
-  readingHistory: lazy(
-    () => import("@/features/reading-history/server/router"),
-    { prefix: "/profile/reading" },
-  ),
   tags: tagsRouter,
   categories: categoriesRouter,
   comments: commentsRouter,

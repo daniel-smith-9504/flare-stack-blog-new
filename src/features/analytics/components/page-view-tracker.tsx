@@ -1,7 +1,10 @@
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
-/** Paths the collector never records: the Admin and API are not read pages. */
+/**
+ * Paths the collector never records: the home page is left out of the
+ * statistics, and the Admin and API are not read pages.
+ */
 const UNTRACKED = /^\/(admin|api|login|auth)(\/|$)/;
 
 /**
@@ -17,7 +20,7 @@ export function PageViewTracker() {
     if (reported.current === pathname) return;
     reported.current = pathname;
 
-    if (UNTRACKED.test(pathname)) return;
+    if (pathname === "/" || UNTRACKED.test(pathname)) return;
     const search = new URLSearchParams(searchStr.replace(/^\?/u, ""));
     if (search.has("themePreview")) return;
 

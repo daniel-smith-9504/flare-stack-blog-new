@@ -4,7 +4,13 @@ import {
   type AnalyticsInput,
   type AnalyticsReport,
 } from "@/features/analytics/analytics.schema";
-import { readAnalyticsReport } from "@/features/analytics/data/analytics.data";
+import {
+  deleteAllPageViews,
+  readAnalyticsReport,
+} from "@/features/analytics/data/analytics.data";
+import { invalidate } from "@/features/cache/public-cache";
+import { serializeKey } from "@/features/cache/serialize";
+import { POST_POPULARITY_KEYS } from "@/features/post-popularity/post-popularity.schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -42,4 +48,45 @@ export async function getAnalyticsReport(
     ...report,
     daily: fillDays(report.daily, since, until),
   });
+}
+
+/**
+ * Deletes every recorded page view, then clears the cached popularity snapshot
+ * and the public pages that show view counts or the popular ranking.
+ */
+export async function resetAnalytics(
+  context: DbContext & { executionCtx: ExecutionContext },
+): Promise<{ success: boolean }> {
+  await deleteAllPageViews(context.db);
+
+  const cacheKeys = [
+    serializeKey(POST_POPULARITY_KEYS.snapshot),
+    serializeKey(POST_POPULARITY_KEYS.status),
+  ];
+  await Promise.all(
+    cacheKeys.map((key) =>
+      context.env.KV.delete(key).catch((error: unknown) => {
+        console.error(
+          JSON.stringify({
+            message: "analytics reset cache delete failed",
+            key,
+            error: error instanceof Error ? error.message : String(error),
+          }),
+        );
+      }),
+    ),
+  );
+
+  try {
+    await invalidate.postPopularityUpdated(context);
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        message: "analytics reset cache purge failed",
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
+  }
+
+  return { success: true };
 }

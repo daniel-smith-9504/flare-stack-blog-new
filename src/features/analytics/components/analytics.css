@@ -39,6 +39,12 @@
   font-size: var(--admin-text-meta);
   color: var(--admin-fg-3);
 }
+.analytics-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .analytics-ranges {
   display: flex;
   gap: 6px;
