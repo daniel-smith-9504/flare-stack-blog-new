@@ -27,6 +27,8 @@ type RunState =
       currentTitle: string;
       summaryUpdated: number;
       tagsUpdated: number;
+      published: number;
+      publishFailed: number;
       failed: number;
       stopRequested: boolean;
     }
@@ -36,6 +38,8 @@ type RunState =
       total: number;
       summaryUpdated: number;
       tagsUpdated: number;
+      published: number;
+      publishFailed: number;
       failed: number;
       stopped: boolean;
       fatal: FatalReason | null;
@@ -108,12 +112,16 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
       currentTitle: queue[0]?.title ?? "",
       summaryUpdated: 0,
       tagsUpdated: 0,
+      published: 0,
+      publishFailed: 0,
       failed: 0,
       stopRequested: false,
     });
 
     let summaryUpdated = 0;
     let tagsUpdated = 0;
+    let published = 0;
+    let publishFailed = 0;
     let failed = 0;
     let consecutiveFailures = 0;
     let completed = 0;
@@ -136,6 +144,8 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
         });
         if (result.summaryUpdated) summaryUpdated += 1;
         if (result.tagsUpdated) tagsUpdated += 1;
+        if (result.published) published += 1;
+        if (result.publishFailed) publishFailed += 1;
         if (result.summaryUpdated || result.tagsUpdated) {
           updatedIds.push(item.id);
         }
@@ -160,6 +170,8 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
               completed,
               summaryUpdated,
               tagsUpdated,
+              published,
+              publishFailed,
               failed,
             }
           : current,
@@ -189,6 +201,8 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
       total: queue.length,
       summaryUpdated,
       tagsUpdated,
+      published,
+      publishFailed,
       failed,
       stopped,
       fatal,
@@ -209,6 +223,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
         description: m.ai_batch_toast_done_desc({
           summaries: summaryUpdated,
           tags: tagsUpdated,
+          published,
         }),
       });
     }
@@ -343,6 +358,11 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
                 </p>
                 {run.summaryUpdated + run.tagsUpdated > 0 ? (
                   <p className="ai-batch-hint">{m.ai_batch_publish_hint()}</p>
+                ) : null}
+                {run.publishFailed > 0 ? (
+                  <p className="ai-batch-error-box" role="alert">
+                    {m.ai_batch_publish_failed({ failed: run.publishFailed })}
+                  </p>
                 ) : null}
               </>
             )}

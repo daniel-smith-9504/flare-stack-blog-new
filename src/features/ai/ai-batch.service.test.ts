@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   createTag: vi.fn(),
   setPostTags: vi.fn(),
   updatePost: vi.fn(),
+  publishPost: vi.fn(),
   summarizeText: vi.fn(),
   generateTags: vi.fn(),
 }));
@@ -22,6 +23,7 @@ vi.mock("@/features/tags/tags.service", () => ({
 }));
 vi.mock("@/features/posts/services/posts.service", () => ({
   updatePost: mocks.updatePost,
+  publishPost: mocks.publishPost,
 }));
 vi.mock("@/features/posts/utils/normalize-content", () => ({
   normalizePostContent: (value: unknown) => value,
@@ -48,6 +50,7 @@ function post(overrides: Record<string, unknown> = {}) {
     title: "测试文章",
     summary: "旧摘要",
     contentJson: { type: "doc", content: [] },
+    status: "draft",
     saveToken: "token-1",
     tags: [{ id: 5, name: "前端", createdAt: new Date() }],
     ...overrides,
@@ -67,6 +70,9 @@ describe("AiBatchService.enrichPost", () => {
     mocks.updatePost.mockResolvedValue({
       data: { saveToken: "token-2" },
     });
+    mocks.publishPost.mockResolvedValue({
+      data: { success: true, saveToken: "token-2" },
+    });
     mocks.summarizeText.mockResolvedValue({ data: { summary: "新摘要" } });
     mocks.generateTags.mockResolvedValue({ data: { tags: ["AI"] } });
   });
@@ -83,6 +89,8 @@ describe("AiBatchService.enrichPost", () => {
       title: "测试文章",
       summaryUpdated: false,
       tagsUpdated: false,
+      published: false,
+      publishFailed: false,
     });
     expect(mocks.summarizeText).not.toHaveBeenCalled();
     expect(mocks.generateTags).not.toHaveBeenCalled();
@@ -119,6 +127,8 @@ describe("AiBatchService.enrichPost", () => {
       title: "测试文章",
       summaryUpdated: true,
       tagsUpdated: true,
+      published: false,
+      publishFailed: false,
     });
   });
 
@@ -144,6 +154,8 @@ describe("AiBatchService.enrichPost", () => {
       title: "测试文章",
       summaryUpdated: true,
       tagsUpdated: true,
+      published: false,
+      publishFailed: false,
     });
   });
 
@@ -160,6 +172,44 @@ describe("AiBatchService.enrichPost", () => {
     expect(result.error).toEqual({ reason: "AI_GENERATION_FAILED" });
     expect(mocks.updatePost).not.toHaveBeenCalled();
     expect(mocks.setPostTags).not.toHaveBeenCalled();
+  });
+
+  it("republishes a live post automatically after updating it", async () => {
+    mocks.findPostById.mockResolvedValue(
+      post({ status: "published", saveToken: "token-1" }),
+    );
+    const result = await AiBatchService.enrichPost(context, {
+      id: 1,
+      regenerateSummary: true,
+      regenerateTags: true,
+    });
+    expect(result.data).toMatchObject({
+      summaryUpdated: true,
+      tagsUpdated: true,
+      published: true,
+      publishFailed: false,
+    });
+    expect(mocks.publishPost).toHaveBeenCalledWith(context, {
+      id: 1,
+      saveToken: "token-2",
+    });
+  });
+
+  it("reports a publish failure without losing the saved changes", async () => {
+    mocks.findPostById.mockResolvedValue(post({ status: "published" }));
+    mocks.publishPost.mockResolvedValue({
+      error: { reason: "PUBLISHED_AT_IN_FUTURE" },
+    });
+    const result = await AiBatchService.enrichPost(context, {
+      id: 1,
+      regenerateSummary: true,
+      regenerateTags: false,
+    });
+    expect(result.data).toMatchObject({
+      summaryUpdated: true,
+      published: false,
+      publishFailed: true,
+    });
   });
 
   it("returns POST_NOT_FOUND for a missing post", async () => {

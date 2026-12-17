@@ -125,7 +125,7 @@ describe("AiBatchService", () => {
     ]);
   });
 
-  it("keeps the published snapshot unchanged until republished", async () => {
+  it("republishes a live post automatically when AI updates it", async () => {
     const id = await createPost("已发布文章", "旧摘要");
     unwrap(await PostService.publishPost(context, { id }));
     const result = unwrap(
@@ -139,7 +139,7 @@ describe("AiBatchService", () => {
     const stored = await PostRepo.findPostById(context.db, id);
     expect(stored?.summary).toBe("这是一段由 AI 生成的测试摘要。");
     const published = await PostRepo.findPostById(context.db, id);
-    expect(JSON.stringify(published?.publicSnapshotJson ?? "")).not.toContain(
+    expect(JSON.stringify(published?.publicSnapshotJson ?? "")).toContain(
       "这是一段由 AI 生成的测试摘要。",
     );
   });

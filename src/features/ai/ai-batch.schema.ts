@@ -34,6 +34,16 @@ export const AiEnrichPostResultSchema = z.object({
   title: z.string(),
   summaryUpdated: z.boolean(),
   tagsUpdated: z.boolean(),
+  published: z
+    .boolean()
+    .describe(
+      "True when a live post was automatically republished with the new summary or tags.",
+    ),
+  publishFailed: z
+    .boolean()
+    .describe(
+      "True when the post is live but publishing the new summary or tags failed.",
+    ),
 });
 
 export type AiBatchTargetsResult = z.infer<typeof AiBatchTargetsResultSchema>;

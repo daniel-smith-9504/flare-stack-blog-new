@@ -140,6 +140,8 @@ export async function enrichPost(
       title: post.title,
       summaryUpdated: false,
       tagsUpdated: false,
+      published: false,
+      publishFailed: false,
     });
   }
 
@@ -188,13 +190,36 @@ export async function enrichPost(
             postId: post.id,
             tagIds,
           });
-          tagsUpdated = !retry.error;
+          if (!retry.error) {
+            tagsUpdated = true;
+            saveToken = retry.data.saveToken;
+          }
         } else if (result.error.reason === "POST_NOT_FOUND") {
           return err({ reason: "POST_NOT_FOUND" });
         }
       } else {
         tagsUpdated = true;
+        saveToken = result.data.saveToken;
       }
+    }
+  }
+
+  // A live post should show the generated summary and tags right away, so
+  // republish it now instead of leaving unpublished changes behind.
+  let published = false;
+  let publishFailed = false;
+  if ((summaryUpdated || tagsUpdated) && post.status === "published") {
+    let publishResult = await PostService.publishPost(context, {
+      id: post.id,
+      saveToken,
+    });
+    if (publishResult.error?.reason === "EDIT_CONFLICT") {
+      publishResult = await PostService.publishPost(context, { id: post.id });
+    }
+    if (publishResult.error) {
+      publishFailed = true;
+    } else {
+      published = true;
     }
   }
 
@@ -203,5 +228,7 @@ export async function enrichPost(
     title: post.title,
     summaryUpdated,
     tagsUpdated,
+    published,
+    publishFailed,
   });
 }
