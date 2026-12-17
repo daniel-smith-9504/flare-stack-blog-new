@@ -12,6 +12,8 @@ import {
   DiscardPostChangesInputSchema,
   GenerateSlugInputSchema,
   GenerateSlugResultSchema,
+  GenerateSummaryInputSchema,
+  GenerateSummaryResultSchema,
   GetPostsInputSchema,
   PinPostInputSchema,
   AdminPostSchema,
@@ -34,6 +36,7 @@ import {
   PostRevisionSchema,
   RestorePostRevisionInputSchema,
 } from "@/features/posts/schema/post-revisions.schema";
+import * as AiService from "@/features/ai/ai.service";
 import * as DirectVideoService from "@/features/posts/services/direct-video.service";
 import * as PostMarkdownService from "@/features/posts/services/post-markdown.service";
 import * as PostRevisionService from "@/features/posts/services/post-revisions.service";
@@ -47,7 +50,7 @@ import {
 } from "@/features/posts/utils/post-content-size";
 import { videoSourceOf } from "@/features/posts/utils/video-source";
 import { getPostPublisher } from "@/lib/do/post-publisher-binding";
-import { adminProcedure } from "@/lib/orpc/procedure";
+import { adminProcedure, browserAdminProcedure } from "@/lib/orpc/procedure";
 import { unwrapResult } from "@/lib/orpc/unwrap-result";
 
 // Every error a post operation can answer. Each operation declares only the
@@ -280,6 +283,17 @@ function throwMarkdownContentError(
   }
 }
 
+const aiErrors = {
+  AI_NOT_CONFIGURED: {
+    status: 503,
+    message: "Cloudflare Workers AI is not configured for this Worker.",
+  },
+  AI_GENERATION_FAILED: {
+    status: 502,
+    message: "Cloudflare Workers AI could not generate the content.",
+  },
+} as const;
+
 const editConflictErrors = {
   EDIT_CONFLICT: {
     status: 409,
@@ -355,6 +369,29 @@ const generateSlug = adminProcedure
   .input(GenerateSlugInputSchema)
   .output(GenerateSlugResultSchema)
   .handler(({ context, input }) => PostService.generateSlug(context, input));
+
+const generateSummary = browserAdminProcedure
+  .errors(aiErrors)
+  .route({
+    method: "POST",
+    path: "/admin/posts/generate-summary",
+    summary: "Generate a post summary with Workers AI",
+    description:
+      "Asks Cloudflare Workers AI (the Worker's AI binding, model @cf/zai-org/glm-4.7-flash) for a Simplified Chinese summary of the given plain text. Suggests a summary without saving anything to the post. Only an Admin's browser session can call this.",
+    tags: ["Admin Posts"],
+  })
+  .input(GenerateSummaryInputSchema)
+  .output(GenerateSummaryResultSchema)
+  .handler(({ context, input, errors }) =>
+    unwrapResult(AiService.summarizeText(context, input.content), {
+      AI_NOT_CONFIGURED: () => {
+        throw errors.AI_NOT_CONFIGURED();
+      },
+      AI_GENERATION_FAILED: () => {
+        throw errors.AI_GENERATION_FAILED();
+      },
+    }),
+  );
 
 const videoMeta = adminProcedure
   .route({
@@ -737,6 +774,7 @@ export default {
   list: adminList,
   get: adminGet,
   generateSlug,
+  generateSummary,
   videoMeta,
   directVideo,
   create,

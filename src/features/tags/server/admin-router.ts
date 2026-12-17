@@ -5,6 +5,8 @@ import {
   CreateTagInputSchema,
   DeleteTagInputSchema,
   DeleteTagResultSchema,
+  GenerateTagsInputSchema,
+  GenerateTagsResultSchema,
   GetTagsByPostIdInputSchema,
   GetTagsInputSchema,
   SetPostTagsInputSchema,
@@ -13,8 +15,9 @@ import {
   TagSelectSchema,
   UpdateTagInputSchema,
 } from "@/features/tags/tags.schema";
+import * as AiService from "@/features/ai/ai.service";
 import * as TagService from "@/features/tags/tags.service";
-import { adminProcedure } from "@/lib/orpc/procedure";
+import { adminProcedure, browserAdminProcedure } from "@/lib/orpc/procedure";
 import { unwrapResult } from "@/lib/orpc/unwrap-result";
 
 const tagErrors = {
@@ -24,6 +27,17 @@ const tagErrors = {
 
 const postNotFoundErrors = {
   POST_NOT_FOUND: { status: 404, message: "Post not found." },
+} as const;
+
+const aiErrors = {
+  AI_NOT_CONFIGURED: {
+    status: 503,
+    message: "Cloudflare Workers AI is not configured for this Worker.",
+  },
+  AI_GENERATION_FAILED: {
+    status: 502,
+    message: "Cloudflare Workers AI could not generate the content.",
+  },
 } as const;
 
 const editConflictErrors = {
@@ -145,6 +159,36 @@ const setPostTags = adminProcedure
     }),
   );
 
+const generate = browserAdminProcedure
+  .errors(aiErrors)
+  .route({
+    method: "POST",
+    path: "/admin/tags/generate",
+    summary: "Suggest tags for a post with Workers AI",
+    description:
+      "Asks Cloudflare Workers AI (the Worker's AI binding, model @cf/zai-org/glm-4.7-flash) for 1-3 tags for the post's title, summary and plain-text body, reusing existing tag names only on an exact match. Returns names without creating or assigning any tag. Only an Admin's browser session can call this.",
+    tags: ["Admin Tags"],
+  })
+  .input(GenerateTagsInputSchema)
+  .output(GenerateTagsResultSchema)
+  .handler(({ context, input, errors }) =>
+    unwrapResult(
+      AiService.generateTags(
+        context,
+        { title: input.title, summary: input.summary, content: input.content },
+        input.existingTags ?? [],
+      ),
+      {
+        AI_NOT_CONFIGURED: () => {
+          throw errors.AI_NOT_CONFIGURED();
+        },
+        AI_GENERATION_FAILED: () => {
+          throw errors.AI_GENERATION_FAILED();
+        },
+      },
+    ),
+  );
+
 const byPostId = adminProcedure
   .errors(postNotFoundErrors)
   .route({
@@ -173,4 +217,5 @@ export default {
   remove,
   setPostTags,
   byPostId,
+  generate,
 };

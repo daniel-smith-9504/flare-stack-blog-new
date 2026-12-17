@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 import { z } from "zod";
+import { AI_SUMMARY_INPUT_MAX_CHARS } from "@/features/ai/ai.constants";
 import {
   CategorySelectSchema,
   PublicCategorySchema,
@@ -654,6 +655,25 @@ export const CreatePostResultSchema = z.object({
 
 export const DeletePostResultSchema = z.object({ success: z.boolean() });
 
+export const GenerateSummaryInputSchema = z.strictObject({
+  content: z
+    .string()
+    .trim()
+    .min(1)
+    .max(AI_SUMMARY_INPUT_MAX_CHARS)
+    .describe(
+      `The post's body as plain text, trimmed: not empty, at most ${AI_SUMMARY_INPUT_MAX_CHARS} characters. Longer posts are cut to that length before the model sees them.`,
+    ),
+});
+
+export const GenerateSummaryResultSchema = z.object({
+  summary: z
+    .string()
+    .describe(
+      "A Simplified Chinese summary of the body, about 200 characters and never more than 300, without labels such as 摘要：.",
+    ),
+});
+
 export const GenerateSlugResultSchema = z.object({
   slug: z
     .string()
@@ -738,6 +758,7 @@ export const UnpinPostInputSchema = z.strictObject({
 });
 
 export type GenerateSlugInput = z.infer<typeof GenerateSlugInputSchema>;
+export type GenerateSummaryInput = z.infer<typeof GenerateSummaryInputSchema>;
 export type GetPostsInput = z.infer<typeof GetPostsInputSchema>;
 export type GetPostsCountInput = z.infer<typeof GetPostsCountInputSchema>;
 export type FindPostByIdInput = z.infer<typeof FindPostByIdInputSchema>;

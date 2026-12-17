@@ -1,4 +1,4 @@
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Sparkles } from "lucide-react";
 import type { ComponentProps } from "react";
 import TextareaAutosize from "react-textarea-autosize";
 import DatePicker from "@/components/ui/date-picker";
@@ -19,18 +19,26 @@ import type { PostEditorData } from "./types";
 interface PostEditorMetadataProps {
   post: PostEditorData;
   isGeneratingSlug: boolean;
+  isGeneratingSummary: boolean;
+  isGeneratingTags: boolean;
   /** Set when the last save was refused because another post uses the slug. */
   slugTaken: boolean;
   onPostChange: (updates: Partial<PostEditorData>) => void;
   onGenerateSlug: () => void;
+  onGenerateSummary: () => void;
+  onGenerateTags: () => void;
 }
 
 export function PostEditorMetadata({
   post,
   isGeneratingSlug,
+  isGeneratingSummary,
+  isGeneratingTags,
   slugTaken,
   onPostChange,
   onGenerateSlug,
+  onGenerateSummary,
+  onGenerateTags,
 }: PostEditorMetadataProps) {
   const slugError = !isValidPostSlug(post.slug ?? "")
     ? isReservedPostSlug((post.slug ?? "").trim())
@@ -54,7 +62,16 @@ export function PostEditorMetadata({
           />
         </FormField>
 
-        <FormField label={m.editor_meta_tags()}>
+        <FormField
+          label={m.editor_meta_tags()}
+          action={
+            <AiGenerateButton
+              generating={isGeneratingTags}
+              label={m.editor_ai_generate_tags()}
+              onClick={onGenerateTags}
+            />
+          }
+        >
           <TagSelector
             value={post.tagIds}
             onChange={(tagIds) => onPostChange({ tagIds })}
@@ -91,7 +108,16 @@ export function PostEditorMetadata({
           />
         </FormField>
 
-        <FormField label={m.editor_meta_summary()}>
+        <FormField
+          label={m.editor_meta_summary()}
+          action={
+            <AiGenerateButton
+              generating={isGeneratingSummary}
+              label={m.editor_ai_generate_summary()}
+              onClick={onGenerateSummary}
+            />
+          }
+        >
           <TextareaAutosize
             value={post.summary || ""}
             onChange={(e) => onPostChange({ summary: e.target.value })}
@@ -129,5 +155,32 @@ function SlugInput({
         {generating ? <Spinner size={14} /> : <RefreshCw size={14} />}
       </button>
     </div>
+  );
+}
+
+function AiGenerateButton({
+  generating,
+  label,
+  onClick,
+}: {
+  generating: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (!generating) onClick();
+      }}
+      disabled={generating}
+      aria-busy={generating}
+      className="post-editor-ai-button"
+      aria-label={label}
+      title={label}
+    >
+      {generating ? <Spinner size={13} /> : <Sparkles size={13} />}
+      <span>{m.editor_ai_generate()}</span>
+    </button>
   );
 }

@@ -91,6 +91,16 @@
           }
         }
       },
+      "generateSummary": {
+        "~orpc": {
+          "errorMap": {},
+          "meta": {},
+          "route": {
+            "method": "POST",
+            "path": "/admin/posts/generate-summary"
+          }
+        }
+      },
       "videoMeta": {
         "~orpc": {
           "errorMap": {},
@@ -410,6 +420,16 @@
           "route": {
             "method": "GET",
             "path": "/admin/posts/{postId}/tags"
+          }
+        }
+      },
+      "generate": {
+        "~orpc": {
+          "errorMap": {},
+          "meta": {},
+          "route": {
+            "method": "POST",
+            "path": "/admin/tags/generate"
           }
         }
       }

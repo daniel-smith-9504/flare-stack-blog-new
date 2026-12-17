@@ -151,7 +151,11 @@ export function PostEditor({
 
   const {
     isGeneratingSlug,
+    isGeneratingSummary,
+    isGeneratingTags,
     handleGenerateSlug,
+    handleGenerateSummary,
+    handleGenerateTags,
     handlePublish,
     handleUnpublish,
     handleDiscard,
@@ -171,6 +175,7 @@ export function PostEditor({
     reportConflict,
     state,
     reload: reloadLatest,
+    getContent,
   });
 
   const {
@@ -233,9 +238,13 @@ export function PostEditor({
     <PostEditorMetadata
       post={post}
       isGeneratingSlug={isGeneratingSlug}
+      isGeneratingSummary={isGeneratingSummary}
+      isGeneratingTags={isGeneratingTags}
       slugTaken={saveError === SLUG_TAKEN_ERROR}
       onPostChange={handlePostChange}
       onGenerateSlug={handleGenerateSlug}
+      onGenerateSummary={handleGenerateSummary}
+      onGenerateTags={handleGenerateTags}
     />
   );
 

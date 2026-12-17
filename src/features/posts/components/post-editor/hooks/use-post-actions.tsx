@@ -1,8 +1,19 @@
+import { ORPCError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { JSONContent } from "@tiptap/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import type { PostEditorData } from "@/features/posts/components/post-editor/types";
-import { FALLBACK_SLUG, slugify } from "@/features/posts/utils/content";
+import {
+  AI_SUMMARY_INPUT_MAX_CHARS,
+  AI_TAGS_INPUT_MAX_CHARS,
+} from "@/features/ai/ai.constants";
+import {
+  convertToPlainText,
+  FALLBACK_SLUG,
+  slugify,
+} from "@/features/posts/utils/content";
+import { tagsAdminQueryOptions } from "@/features/tags/queries";
 import {
   isValidPostSlug,
   truncateGeneratedSlug,
@@ -43,6 +54,8 @@ interface UsePostActionsOptions {
   state: PostState;
   /** Mounts the editor afresh with the post as stored. */
   reload: () => Promise<void>;
+  /** Reads the body as it is right now, including edits not saved yet. */
+  getContent: () => JSONContent | null;
 }
 
 export function usePostActions({
@@ -58,6 +71,7 @@ export function usePostActions({
   reportConflict,
   state,
   reload,
+  getContent,
 }: UsePostActionsOptions) {
   const queryClient = useQueryClient();
   const stateRef = useRef(state);
@@ -66,6 +80,140 @@ export function usePostActions({
   const [processState, setProcessState] = useState<
     "IDLE" | "PROCESSING" | "SUCCESS"
   >("IDLE");
+  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
+  const [isGeneratingTags, setIsGeneratingTags] = useState(false);
+  const generatingSummaryRef = useRef(false);
+  const generatingTagsRef = useRef(false);
+
+  const aiErrorDescription = useCallback((error: unknown) => {
+    if (error instanceof ORPCError && error.code === "AI_NOT_CONFIGURED") {
+      return m.editor_ai_not_configured();
+    }
+    return m.editor_ai_failed_desc();
+  }, []);
+
+  const handleGenerateSummary = useCallback(async () => {
+    if (generatingSummaryRef.current) return;
+    const content = convertToPlainText(getContent())
+      .trim()
+      .slice(0, AI_SUMMARY_INPUT_MAX_CHARS);
+    if (!content) {
+      toast.error(m.editor_ai_summary_empty(), {
+        description: m.editor_ai_summary_empty_desc(),
+      });
+      return;
+    }
+    generatingSummaryRef.current = true;
+    setIsGeneratingSummary(true);
+    try {
+      const { summary } = await orpcClient.posts.admin.generateSummary({
+        content,
+      });
+      setPost((prev) => ({ ...prev, summary }));
+      toast.success(m.editor_ai_summary_done());
+    } catch (error) {
+      toast.error(m.editor_ai_summary_failed(), {
+        description: aiErrorDescription(error),
+      });
+    } finally {
+      generatingSummaryRef.current = false;
+      setIsGeneratingSummary(false);
+    }
+  }, [aiErrorDescription, getContent, setPost]);
+
+  const handleGenerateTags = useCallback(async () => {
+    if (generatingTagsRef.current) return;
+    const title = post.title.trim();
+    const content = convertToPlainText(getContent())
+      .trim()
+      .slice(0, AI_TAGS_INPUT_MAX_CHARS);
+    if (!title && !content) {
+      toast.error(m.editor_ai_tags_empty(), {
+        description: m.editor_ai_tags_empty_desc(),
+      });
+      return;
+    }
+    generatingTagsRef.current = true;
+    setIsGeneratingTags(true);
+    try {
+      const tagsQuery = tagsAdminQueryOptions();
+      const allTags = await queryClient.fetchQuery(tagsQuery);
+      const { tags } = await orpcClient.tags.admin.generate({
+        title,
+        summary: post.summary.trim() || undefined,
+        content: content || undefined,
+        existingTags: allTags.map((tag) => tag.name),
+      });
+      const tagKey = (name: string) => name.normalize("NFKC").toLowerCase();
+      const idsByName = new Map(
+        allTags.map((tag) => [tagKey(tag.name), tag.id]),
+      );
+      let createdAny = false;
+      const suggestedIds: Array<number> = [];
+      for (const name of tags) {
+        const key = tagKey(name);
+        let id = idsByName.get(key);
+        if (id === undefined) {
+          try {
+            const created = await orpcClient.tags.admin.create({ name });
+            id = created.id;
+            idsByName.set(tagKey(created.name), created.id);
+            createdAny = true;
+          } catch (error) {
+            if (
+              !(
+                error instanceof ORPCError &&
+                error.code === "TAG_NAME_ALREADY_EXISTS"
+              )
+            ) {
+              throw error;
+            }
+            await queryClient.invalidateQueries({
+              queryKey: tagsQuery.queryKey,
+            });
+            const fresh = await queryClient.fetchQuery(tagsQuery);
+            const found = fresh.find((tag) => tagKey(tag.name) === key);
+            if (!found) continue;
+            id = found.id;
+          }
+        }
+        if (!suggestedIds.includes(id)) suggestedIds.push(id);
+      }
+      if (createdAny) {
+        void queryClient.invalidateQueries({ queryKey: tagsQuery.queryKey });
+      }
+      const newIds = suggestedIds.filter((id) => !post.tagIds.includes(id));
+      if (newIds.length === 0) {
+        toast.info(m.editor_ai_tags_none());
+        return;
+      }
+      setPost((prev) => {
+        const existing = new Set(prev.tagIds);
+        return {
+          ...prev,
+          tagIds: [...prev.tagIds, ...newIds.filter((id) => !existing.has(id))],
+        };
+      });
+      toast.success(m.editor_ai_tags_done(), {
+        description: m.editor_ai_tags_added({ count: newIds.length }),
+      });
+    } catch (error) {
+      toast.error(m.editor_ai_tags_failed(), {
+        description: aiErrorDescription(error),
+      });
+    } finally {
+      generatingTagsRef.current = false;
+      setIsGeneratingTags(false);
+    }
+  }, [
+    aiErrorDescription,
+    getContent,
+    post.summary,
+    post.tagIds,
+    post.title,
+    queryClient,
+    setPost,
+  ]);
 
   const canPublish = useMemo(() => {
     if (conflicted) return false;
@@ -308,7 +456,11 @@ export function usePostActions({
 
   return {
     isGeneratingSlug: slugMutation.isPending,
+    isGeneratingSummary,
+    isGeneratingTags,
     handleGenerateSlug,
+    handleGenerateSummary,
+    handleGenerateTags,
     handlePublish,
     handleUnpublish,
     handleDiscard,

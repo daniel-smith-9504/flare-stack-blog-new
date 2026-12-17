@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AI_TAGS_INPUT_MAX_CHARS } from "@/features/ai/ai.constants";
 import type { TagsTable } from "@/lib/db/schema";
 import { atLeastOneField } from "@/lib/orpc/changes";
 import { PathIdSchema } from "@/lib/orpc/path-ids";
@@ -112,6 +113,41 @@ export const GetTagsByPostIdInputSchema = z.strictObject({
   postId: PathIdSchema,
 });
 
+export const GenerateTagsInputSchema = z.strictObject({
+  title: z
+    .string()
+    .trim()
+    .max(200)
+    .describe("The post's title, trimmed, at most 200 characters."),
+  summary: z
+    .string()
+    .max(2000)
+    .optional()
+    .describe("The post's summary, when it has one."),
+  content: z
+    .string()
+    .max(AI_TAGS_INPUT_MAX_CHARS)
+    .optional()
+    .describe(
+      `The post's body as plain text, at most ${AI_TAGS_INPUT_MAX_CHARS} characters. Longer bodies are cut to that length before the model sees them.`,
+    ),
+  existingTags: z
+    .array(z.string().max(50))
+    .max(500)
+    .optional()
+    .describe(
+      "Names of tags already on the blog. The model reuses one only when it matches the post exactly.",
+    ),
+});
+
+export const GenerateTagsResultSchema = z.object({
+  tags: z
+    .array(z.string())
+    .describe(
+      "Up to 3 suggested tag names, deduplicated ignoring case, each at most 50 characters and free of control characters. Names may be new or matching existing tags.",
+    ),
+});
+
 // Type exports
 export type Tag = z.infer<typeof TagSelectSchema>;
 export type CreateTagInput = z.infer<typeof CreateTagInputSchema>;
@@ -121,3 +157,4 @@ export type GetTagsInput = z.infer<typeof GetTagsInputSchema>;
 export type SetPostTagsInput = z.infer<typeof SetPostTagsInputSchema>;
 export type GetTagsByPostIdInput = z.infer<typeof GetTagsByPostIdInputSchema>;
 export type TagWithCount = z.infer<typeof TagWithCountSchema>;
+export type GenerateTagsInput = z.infer<typeof GenerateTagsInputSchema>;

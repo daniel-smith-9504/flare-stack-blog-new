@@ -732,3 +732,31 @@ button.post-editor-summary:focus-visible .post-editor-summary-edit {
     transition: none;
   }
 }
+
+/* The editor's AI helpers, beside the Tags and Summary labels. */
+.post-editor-ai-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 6px;
+  color: var(--admin-fg-3);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.post-editor-ai-button:hover:not(:disabled) {
+  color: var(--admin-accent-text);
+  background: var(--admin-hover);
+}
+.post-editor-ai-button:focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: -2px;
+}
+.post-editor-ai-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

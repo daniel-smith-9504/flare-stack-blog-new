@@ -62,6 +62,8 @@ export default defineConfig((ctx) => {
         QUEUE: bindings.queue({ name: queueName }),
         // Resizes public images in the Worker; billed per unique transform.
         IMAGES: bindings.images(),
+        // Cloudflare Workers AI: generates post summaries and tags in the editor.
+        AI: bindings.ai({ dev: { remote: true } }),
       },
       // Durable Objects are reached through `exports` from `cloudflare:workers`,
       // so they need no binding. Once deployed this way, rolling back to a
