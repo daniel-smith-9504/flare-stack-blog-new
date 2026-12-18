@@ -1,6 +1,9 @@
 import type { JSONContent } from "@tiptap/react";
 import { z } from "zod";
-import { AI_SUMMARY_INPUT_MAX_CHARS } from "@/features/ai/ai.constants";
+import {
+  AI_CATEGORY_INPUT_MAX_CHARS,
+  AI_SUMMARY_INPUT_MAX_CHARS,
+} from "@/features/ai/ai.constants";
 import {
   CategorySelectSchema,
   PublicCategorySchema,
@@ -674,6 +677,41 @@ export const GenerateSummaryResultSchema = z.object({
     ),
 });
 
+export const GenerateCategoryInputSchema = z.strictObject({
+  title: z
+    .string()
+    .trim()
+    .max(200)
+    .describe("The post's title, trimmed, at most 200 characters."),
+  summary: z
+    .string()
+    .max(2000)
+    .optional()
+    .describe("The post's summary, when it has one."),
+  content: z
+    .string()
+    .max(AI_CATEGORY_INPUT_MAX_CHARS)
+    .optional()
+    .describe(
+      `The post's body as plain text, at most ${AI_CATEGORY_INPUT_MAX_CHARS} characters.`,
+    ),
+  existingCategories: z
+    .array(z.string().max(50))
+    .max(500)
+    .optional()
+    .describe(
+      "Names of categories already on the blog. The model prefers an exact match and only proposes a new name when none fits.",
+    ),
+});
+
+export const GenerateCategoryResultSchema = z.object({
+  category: z
+    .string()
+    .describe(
+      "One suggested category name: an existing category when it fits, otherwise a new name up to 50 characters free of control characters.",
+    ),
+});
+
 export const GenerateSlugResultSchema = z.object({
   slug: z
     .string()
@@ -759,6 +797,7 @@ export const UnpinPostInputSchema = z.strictObject({
 
 export type GenerateSlugInput = z.infer<typeof GenerateSlugInputSchema>;
 export type GenerateSummaryInput = z.infer<typeof GenerateSummaryInputSchema>;
+export type GenerateCategoryInput = z.infer<typeof GenerateCategoryInputSchema>;
 export type GetPostsInput = z.infer<typeof GetPostsInputSchema>;
 export type GetPostsCountInput = z.infer<typeof GetPostsCountInputSchema>;
 export type FindPostByIdInput = z.infer<typeof FindPostByIdInputSchema>;

@@ -10,6 +10,8 @@ import {
   DirectVideoInputSchema,
   DirectVideoLookupSchema,
   DiscardPostChangesInputSchema,
+  GenerateCategoryInputSchema,
+  GenerateCategoryResultSchema,
   GenerateSlugInputSchema,
   GenerateSlugResultSchema,
   GenerateSummaryInputSchema,
@@ -437,6 +439,36 @@ const aiEnrich = browserAdminProcedure
     }),
   );
 
+const generateCategory = browserAdminProcedure
+  .errors(aiErrors)
+  .route({
+    method: "POST",
+    path: "/admin/posts/generate-category",
+    summary: "Suggest a category for a post with Workers AI",
+    description:
+      "Asks Cloudflare Workers AI (the Worker's AI binding, model @cf/zai-org/glm-4.7-flash) for one category for the post's title, summary and plain-text body. It prefers an existing category and proposes a new short name only when none fits. Returns the name without creating or assigning anything. Only an Admin's browser session can call this.",
+    tags: ["Admin Posts"],
+  })
+  .input(GenerateCategoryInputSchema)
+  .output(GenerateCategoryResultSchema)
+  .handler(({ context, input, errors }) =>
+    unwrapResult(
+      AiService.generateCategory(
+        context,
+        { title: input.title, summary: input.summary, content: input.content },
+        input.existingCategories ?? [],
+      ),
+      {
+        AI_NOT_CONFIGURED: () => {
+          throw errors.AI_NOT_CONFIGURED();
+        },
+        AI_GENERATION_FAILED: () => {
+          throw errors.AI_GENERATION_FAILED();
+        },
+      },
+    ),
+  );
+
 const videoMeta = adminProcedure
   .route({
     method: "GET",
@@ -819,6 +851,7 @@ export default {
   get: adminGet,
   generateSlug,
   generateSummary,
+  generateCategory,
   aiTargets,
   aiEnrich,
   videoMeta,

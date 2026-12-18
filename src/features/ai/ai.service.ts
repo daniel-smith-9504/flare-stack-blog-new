@@ -4,6 +4,7 @@ import {
   withoutControlCharacters,
 } from "@/lib/unicode-text";
 import {
+  AI_CATEGORY_INPUT_MAX_CHARS,
   AI_SUMMARY_INPUT_MAX_CHARS,
   AI_TAGS_INPUT_MAX_CHARS,
 } from "./ai.constants";
@@ -14,6 +15,7 @@ const TEXT_MODEL = "@cf/zai-org/glm-4.7-flash" as const;
 const SUMMARY_MAX_CHARS = 300;
 const TAGS_MAX_COUNT = 3;
 const TAG_NAME_MAX_CHARS = 50;
+const CATEGORY_NAME_MAX_CHARS = 50;
 
 export type AiErrorReason = "AI_NOT_CONFIGURED" | "AI_GENERATION_FAILED";
 
@@ -204,6 +206,94 @@ ${content.content ? content.content.slice(0, AI_TAGS_INPUT_MAX_CHARS) : "无"}`,
   const tags = parseTags(generated.data);
   if (tags.length === 0) return err({ reason: "AI_GENERATION_FAILED" });
   return ok({ tags });
+}
+
+const CATEGORY_SYSTEM_PROMPT = `你是一个文章分类专家。请根据文章内容，为文章选择最合适的一个分类。
+
+### 规则
+1. **优先使用已有分类**：检查"已存在的分类列表"。如果有与文章主题精准匹配的分类，必须原样使用已有分类名（不要改写、不要加引号或标点）。
+2. **必要时新建分类**：如果已有分类都不合适，请提出一个新的简短分类名（2-8 个字），使用与文章标题相同的语言，概括文章的主要领域，避免过于宽泛或过于细碎。
+3. **分类数量**：只给出一个最合适的分类。
+
+### 输出格式
+只输出一个 JSON 对象，不要解释、不要 Markdown 代码块：
+{"category":"分类名"}`;
+
+/**
+ * Suggests one category for a post, preferring an existing category name and
+ * otherwise proposing a short new one.
+ */
+export async function generateCategory(
+  context: BaseContext,
+  content: {
+    title: string;
+    summary?: string;
+    content?: string;
+  },
+  existingCategories: Array<string> = [],
+): Promise<Result<{ category: string }, { reason: AiErrorReason }>> {
+  const title = content.title.trim();
+  const body = content.content?.trim() ?? "";
+  if (!title && !body) return err({ reason: "AI_GENERATION_FAILED" });
+
+  const generated = await runChat(
+    context,
+    [
+      { role: "system", content: CATEGORY_SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: `### 已存在的分类列表(优先选择精准匹配的分类，否则忽略):
+${JSON.stringify(existingCategories)}
+
+### 待分类文章:
+文章标题：${title}
+文章摘要：${content.summary || "无"}
+文章内容预览：
+${body ? body.slice(0, AI_CATEGORY_INPUT_MAX_CHARS) : "无"}`,
+      },
+    ],
+    0,
+    128,
+  );
+  if (generated.error) return generated;
+
+  const category = parseCategoryName(generated.data);
+  if (!category) return err({ reason: "AI_GENERATION_FAILED" });
+  return ok({ category });
+}
+
+/** Pulls one usable category name out of the model's reply. */
+export function parseCategoryName(raw: string): string | null {
+  const parsed = parseJsonFromText(raw);
+  let candidate: unknown = null;
+  if (Array.isArray(parsed)) {
+    candidate = parsed[0] ?? null;
+  } else if (typeof parsed === "string") {
+    candidate = parsed;
+  } else if (parsed && typeof parsed === "object") {
+    const record = parsed as Record<string, unknown>;
+    candidate = record.category ?? record.name ?? record["分类"] ?? null;
+  } else {
+    candidate =
+      raw
+        .replace(/```[a-z]*/gi, "")
+        .split("\n")
+        .map((line) => line.trim())
+        .find(Boolean) ?? null;
+  }
+  if (typeof candidate !== "string") return null;
+
+  let name = withoutControlCharacters(candidate.trim())
+    .replace(/^#+\s*/, "")
+    .replace(/^(?:分类|category)\s*[:：]\s*/i, "")
+    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")
+    .trim();
+  if (!name) return null;
+  if (name.length > CATEGORY_NAME_MAX_CHARS) {
+    name = name.slice(0, CATEGORY_NAME_MAX_CHARS).trim();
+  }
+  if (!name || hasControlCharacter(name, { emoji: true })) return null;
+  return name;
 }
 
 /** Pulls the tag names out of the model's reply, keeping only usable names. */

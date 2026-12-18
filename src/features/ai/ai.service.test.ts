@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   cleanSummary,
+  generateCategory,
   generateTags,
+  parseCategoryName,
   parseTags,
   readGeneratedText,
   summarizeText,
@@ -182,5 +184,51 @@ describe("generateTags", () => {
       data: null,
       error: { reason: "AI_GENERATION_FAILED" },
     });
+  });
+});
+
+describe("generateCategory", () => {
+  it("passes the post and existing categories to Workers AI", async () => {
+    let sent = "";
+    const context = contextWithAi(async (_model, inputs) => {
+      sent = JSON.stringify(inputs);
+      return chatReply('{"category":"前端开发"}');
+    });
+    const result = await generateCategory(
+      context,
+      { title: "React 状态管理", summary: "摘要", content: "正文内容" },
+      ["前端开发", "旅行"],
+    );
+    expect(result).toEqual({
+      data: { category: "前端开发" },
+      error: null,
+    });
+    expect(sent).toContain("前端开发");
+    expect(sent).toContain("React 状态管理");
+    expect(sent).toContain("正文内容");
+  });
+
+  it("fails when the model returns no usable category", async () => {
+    const context = contextWithAi(async () => chatReply('{"category":""}'));
+    expect(await generateCategory(context, { title: "t" }, [])).toEqual({
+      data: null,
+      error: { reason: "AI_GENERATION_FAILED" },
+    });
+  });
+});
+
+describe("parseCategoryName", () => {
+  it("reads JSON and plain-text forms", () => {
+    expect(parseCategoryName('{"category":"生活随笔"}')).toBe("生活随笔");
+    expect(parseCategoryName('```json\n{"category":"技术"}\n```')).toBe("技术");
+    expect(parseCategoryName("分类：旅行")).toBe("旅行");
+    expect(parseCategoryName("读书")).toBe("读书");
+  });
+
+  it("strips control characters and limits length", () => {
+    expect(
+      parseCategoryName(`{"category":"  ${"长".repeat(60)}  "}`),
+    ).toHaveLength(50);
+    expect(parseCategoryName('{"category":"\\u0000"}')).toBeNull();
   });
 });

@@ -101,6 +101,16 @@
           }
         }
       },
+      "generateCategory": {
+        "~orpc": {
+          "errorMap": {},
+          "meta": {},
+          "route": {
+            "method": "POST",
+            "path": "/admin/posts/generate-category"
+          }
+        }
+      },
       "aiTargets": {
         "~orpc": {
           "errorMap": {},

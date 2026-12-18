@@ -1,6 +1,7 @@
 export interface AiBatchTargetLike {
   hasSummary: boolean;
   hasTags: boolean;
+  hasCategory: boolean;
 }
 
 /**
@@ -13,9 +14,15 @@ export function needsAiBatchGeneration(
   post: AiBatchTargetLike,
   regenerateSummary: boolean,
   regenerateTags: boolean,
+  regenerateCategory: boolean,
 ) {
   return (
-    regenerateSummary || !post.hasSummary || regenerateTags || !post.hasTags
+    regenerateSummary ||
+    !post.hasSummary ||
+    regenerateTags ||
+    !post.hasTags ||
+    regenerateCategory ||
+    !post.hasCategory
   );
 }
 
@@ -23,8 +30,14 @@ export function selectAiBatchTargets<T extends AiBatchTargetLike>(
   posts: ReadonlyArray<T>,
   regenerateSummary: boolean,
   regenerateTags: boolean,
+  regenerateCategory: boolean,
 ): Array<T> {
   return posts.filter((post) =>
-    needsAiBatchGeneration(post, regenerateSummary, regenerateTags),
+    needsAiBatchGeneration(
+      post,
+      regenerateSummary,
+      regenerateTags,
+      regenerateCategory,
+    ),
   );
 }

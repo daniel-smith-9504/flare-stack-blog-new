@@ -5,6 +5,8 @@ import type {
   AiEnrichPostInput,
   AiEnrichPostResult,
 } from "@/features/ai/ai-batch.schema";
+import * as CategoryRepo from "@/features/categories/data/categories.data";
+import * as CategoryService from "@/features/categories/categories.service";
 import * as PostRepo from "@/features/posts/data/posts.data";
 import * as PostService from "@/features/posts/services/posts.service";
 import { convertToPlainText } from "@/features/posts/utils/content";
@@ -20,9 +22,10 @@ type AiBatchErrorReason =
   | "AI_NOT_CONFIGURED"
   | "AI_GENERATION_FAILED";
 
-const tagKey = (name: string) => name.normalize("NFKC").trim().toLowerCase();
+const normalizeNameKey = (name: string) =>
+  name.normalize("NFKC").trim().toLowerCase();
 
-/** Every post with whether it already has a summary or any tags. */
+/** Every post with whether it already has a summary, tags or category. */
 export async function listAiTargets(
   context: DbContext,
 ): Promise<AiBatchTargetsResult> {
@@ -32,6 +35,7 @@ export async function listAiTargets(
         id: PostsTable.id,
         title: PostsTable.title,
         summary: PostsTable.summary,
+        categoryId: PostsTable.categoryId,
       })
       .from(PostsTable)
       .orderBy(asc(PostsTable.id)),
@@ -46,12 +50,14 @@ export async function listAiTargets(
     title: post.title,
     hasSummary: Boolean(post.summary?.trim()),
     hasTags: taggedIds.has(post.id),
+    hasCategory: post.categoryId != null,
   }));
   return {
     posts: items,
     total: items.length,
     withSummary: items.filter((item) => item.hasSummary).length,
     withTags: items.filter((item) => item.hasTags).length,
+    withCategory: items.filter((item) => item.hasCategory).length,
   };
 }
 
@@ -59,13 +65,13 @@ export async function listAiTargets(
 async function resolveTagIds(context: DbContext, names: Array<string>) {
   const byName = new Map(
     (await TagRepo.getAllTags(context.db)).map((tag) => [
-      tagKey(tag.name),
+      normalizeNameKey(tag.name),
       tag.id,
     ]),
   );
   const ids: Array<number> = [];
   for (const name of names) {
-    const key = tagKey(name);
+    const key = normalizeNameKey(name);
     let id = byName.get(key);
     if (id === undefined) {
       const created = await TagService.createTag(context, { name });
@@ -73,12 +79,12 @@ async function resolveTagIds(context: DbContext, names: Array<string>) {
         // Another request may have created it just now: read the list again.
         const fresh = await TagRepo.getAllTags(context.db);
         byName.clear();
-        for (const tag of fresh) byName.set(tagKey(tag.name), tag.id);
+        for (const tag of fresh) byName.set(normalizeNameKey(tag.name), tag.id);
         id = byName.get(key);
         if (id === undefined) continue;
       } else {
         id = created.data.id;
-        byName.set(tagKey(created.data.name), created.data.id);
+        byName.set(normalizeNameKey(created.data.name), created.data.id);
       }
     }
     if (!ids.includes(id)) ids.push(id);
@@ -86,10 +92,28 @@ async function resolveTagIds(context: DbContext, names: Array<string>) {
   return ids;
 }
 
+/** Picks an existing category by name, creating it when none matches. */
+async function resolveCategoryId(
+  context: DbContext & { executionCtx: ExecutionContext },
+  name: string,
+): Promise<number | null> {
+  const key = normalizeNameKey(name);
+  const find = async () => {
+    const all = await CategoryRepo.getAllCategoriesWithCount(context.db);
+    return all.find((item) => normalizeNameKey(item.name) === key)?.id ?? null;
+  };
+  const existing = await find();
+  if (existing !== null) return existing;
+  const created = await CategoryService.createCategory(context, { name });
+  if (!created.error) return created.data.id;
+  if (created.error.reason === "CATEGORY_NAME_ALREADY_EXISTS") return find();
+  return null;
+}
+
 /**
- * Regenerates a post's summary and/or tags with Workers AI in one request.
- * Existing fields are only overwritten when the matching regenerate flag is
- * set; posts that already have the field are left alone otherwise.
+ * Regenerates a post's summary, tags and/or category with Workers AI in one
+ * request. Existing fields are only overwritten when the matching regenerate
+ * flag is set; posts that already have the field are left alone otherwise.
  */
 export async function enrichPost(
   context: DbContext & { executionCtx: ExecutionContext },
@@ -103,20 +127,44 @@ export async function enrichPost(
   ).trim();
   const existingSummary = post.summary?.trim() ?? "";
   const workingTags = post.tags.map((tag) => tag.name);
+  const hasCategory = post.categoryId != null;
 
   const shouldGenerateSummary =
     plainText.length > 0 && (input.regenerateSummary || !existingSummary);
   const shouldGenerateTags =
     (post.title.trim().length > 0 || plainText.length > 0) &&
     (input.regenerateTags || workingTags.length === 0);
+  const shouldGenerateCategory =
+    (post.title.trim().length > 0 || plainText.length > 0) &&
+    (input.regenerateCategory || !hasCategory);
 
   let generatedSummary: string | null = null;
   let generatedTags: Array<string> | null = null;
+  let generatedCategory: string | null = null;
 
   if (shouldGenerateSummary) {
     const summaryResult = await AiService.summarizeText(context, plainText);
     if (summaryResult.error) return err(summaryResult.error);
     generatedSummary = summaryResult.data.summary;
+  }
+
+  const summaryForAi = (generatedSummary ?? existingSummary) || undefined;
+
+  if (shouldGenerateCategory) {
+    const allCategories = await CategoryRepo.getAllCategoriesWithCount(
+      context.db,
+    );
+    const categoryResult = await AiService.generateCategory(
+      context,
+      {
+        title: post.title.trim(),
+        summary: summaryForAi,
+        content: plainText || undefined,
+      },
+      allCategories.map((category) => category.name),
+    );
+    if (categoryResult.error) return err(categoryResult.error);
+    generatedCategory = categoryResult.data.category;
   }
 
   if (shouldGenerateTags) {
@@ -125,7 +173,7 @@ export async function enrichPost(
       context,
       {
         title: post.title.trim(),
-        summary: (generatedSummary ?? existingSummary) || undefined,
+        summary: summaryForAi,
         content: plainText || undefined,
       },
       allTags.map((tag) => tag.name),
@@ -134,12 +182,24 @@ export async function enrichPost(
     generatedTags = tagsResult.data.tags;
   }
 
-  if (generatedSummary === null && generatedTags === null) {
+  const updateData: { summary?: string; categoryId?: number } = {};
+  if (generatedSummary !== null) updateData.summary = generatedSummary;
+  if (generatedCategory !== null) {
+    const categoryId = await resolveCategoryId(context, generatedCategory);
+    if (categoryId !== null) updateData.categoryId = categoryId;
+  }
+
+  if (
+    generatedSummary === null &&
+    generatedTags === null &&
+    !("categoryId" in updateData)
+  ) {
     return ok({
       id: post.id,
       title: post.title,
       summaryUpdated: false,
       tagsUpdated: false,
+      categoryUpdated: false,
       published: false,
       publishFailed: false,
     });
@@ -147,20 +207,22 @@ export async function enrichPost(
 
   let saveToken = post.saveToken;
   let summaryUpdated = false;
+  let tagsUpdated = false;
+  let categoryUpdated = false;
 
-  if (generatedSummary !== null) {
+  if (Object.keys(updateData).length > 0) {
     let updated = await PostService.updatePost(context, {
       id: post.id,
-      data: { summary: generatedSummary },
+      data: updateData,
       saveToken,
       contentFormat: "json",
     });
     if (updated.error?.reason === "EDIT_CONFLICT") {
-      // Another save landed while the AI was running; only summary changes,
-      // so retry once against the current draft.
+      // Another save landed while the AI was running; retry once against the
+      // current draft with only the generated fields.
       updated = await PostService.updatePost(context, {
         id: post.id,
-        data: { summary: generatedSummary },
+        data: updateData,
         contentFormat: "json",
       });
     }
@@ -170,11 +232,11 @@ export async function enrichPost(
       }
     } else {
       saveToken = updated.data.saveToken;
-      summaryUpdated = true;
+      summaryUpdated = "summary" in updateData;
+      categoryUpdated = "categoryId" in updateData;
     }
   }
 
-  let tagsUpdated = false;
   if (generatedTags !== null) {
     const tagIds = await resolveTagIds(context, generatedTags);
     if (tagIds.length > 0) {
@@ -204,11 +266,14 @@ export async function enrichPost(
     }
   }
 
-  // A live post should show the generated summary and tags right away, so
-  // republish it now instead of leaving unpublished changes behind.
+  // A live post should show the generated summary, tags and category right
+  // away, so republish it now instead of leaving unpublished changes behind.
   let published = false;
   let publishFailed = false;
-  if ((summaryUpdated || tagsUpdated) && post.status === "published") {
+  if (
+    (summaryUpdated || tagsUpdated || categoryUpdated) &&
+    post.status === "published"
+  ) {
     let publishResult = await PostService.publishPost(context, {
       id: post.id,
       saveToken,
@@ -228,6 +293,7 @@ export async function enrichPost(
     title: post.title,
     summaryUpdated,
     tagsUpdated,
+    categoryUpdated,
     published,
     publishFailed,
   });

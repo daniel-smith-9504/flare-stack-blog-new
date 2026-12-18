@@ -8,11 +8,13 @@ export const AiBatchTargetsResultSchema = z.object({
       title: z.string(),
       hasSummary: z.boolean(),
       hasTags: z.boolean(),
+      hasCategory: z.boolean(),
     }),
   ),
   total: z.number().int().nonnegative(),
   withSummary: z.number().int().nonnegative(),
   withTags: z.number().int().nonnegative(),
+  withCategory: z.number().int().nonnegative(),
 });
 
 export const AiEnrichPostInputSchema = z.strictObject({
@@ -27,6 +29,11 @@ export const AiEnrichPostInputSchema = z.strictObject({
     .describe(
       "Replace existing tags; when false only posts without tags get tags.",
     ),
+  regenerateCategory: z
+    .boolean()
+    .describe(
+      "Re-pick the category; when false only posts without a category get one.",
+    ),
 });
 
 export const AiEnrichPostResultSchema = z.object({
@@ -34,6 +41,7 @@ export const AiEnrichPostResultSchema = z.object({
   title: z.string(),
   summaryUpdated: z.boolean(),
   tagsUpdated: z.boolean(),
+  categoryUpdated: z.boolean(),
   published: z
     .boolean()
     .describe(

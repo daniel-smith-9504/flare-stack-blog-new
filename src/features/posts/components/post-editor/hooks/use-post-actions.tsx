@@ -5,9 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import type { PostEditorData } from "@/features/posts/components/post-editor/types";
 import {
+  AI_CATEGORY_INPUT_MAX_CHARS,
   AI_SUMMARY_INPUT_MAX_CHARS,
   AI_TAGS_INPUT_MAX_CHARS,
 } from "@/features/ai/ai.constants";
+import { categoryOptionsQuery } from "@/features/categories/queries";
 import {
   convertToPlainText,
   FALLBACK_SLUG,
@@ -18,7 +20,7 @@ import {
   isValidPostSlug,
   truncateGeneratedSlug,
 } from "@/features/posts/utils/post-fields";
-import { orpcClient } from "@/lib/orpc";
+import { orpc, orpcClient } from "@/lib/orpc";
 import { useDebounce } from "@/hooks/use-debounce";
 import { m } from "@/paraglide/messages";
 import {
@@ -82,8 +84,10 @@ export function usePostActions({
   >("IDLE");
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
   const [isGeneratingTags, setIsGeneratingTags] = useState(false);
+  const [isGeneratingCategory, setIsGeneratingCategory] = useState(false);
   const generatingSummaryRef = useRef(false);
   const generatingTagsRef = useRef(false);
+  const generatingCategoryRef = useRef(false);
 
   const aiErrorDescription = useCallback((error: unknown) => {
     if (error instanceof ORPCError && error.code === "AI_NOT_CONFIGURED") {
@@ -210,6 +214,90 @@ export function usePostActions({
     getContent,
     post.summary,
     post.tagIds,
+    post.title,
+    queryClient,
+    setPost,
+  ]);
+
+  const handleGenerateCategory = useCallback(async () => {
+    if (generatingCategoryRef.current) return;
+    const title = post.title.trim();
+    const content = convertToPlainText(getContent())
+      .trim()
+      .slice(0, AI_CATEGORY_INPUT_MAX_CHARS);
+    if (!title && !content) {
+      toast.error(m.editor_ai_category_empty(), {
+        description: m.editor_ai_category_empty_desc(),
+      });
+      return;
+    }
+    generatingCategoryRef.current = true;
+    setIsGeneratingCategory(true);
+    try {
+      const allCategories = await queryClient.fetchQuery(categoryOptionsQuery);
+      const { category } = await orpcClient.posts.admin.generateCategory({
+        title,
+        summary: post.summary.trim() || undefined,
+        content: content || undefined,
+        existingCategories: allCategories.map((item) => item.name),
+      });
+      const key = (name: string) => name.normalize("NFKC").trim().toLowerCase();
+      let categoryId = allCategories.find(
+        (item) => key(item.name) === key(category),
+      )?.id;
+      if (categoryId === undefined) {
+        try {
+          const created = await orpcClient.categories.admin.create({
+            name: category,
+          });
+          categoryId = created.id;
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: orpc.categories.key() }),
+            queryClient.invalidateQueries({ queryKey: orpc.posts.list.key() }),
+            queryClient.invalidateQueries({
+              queryKey: orpc.posts.admin.list.key(),
+            }),
+          ]);
+        } catch (error) {
+          if (
+            !(
+              error instanceof ORPCError &&
+              error.code === "CATEGORY_NAME_ALREADY_EXISTS"
+            )
+          ) {
+            throw error;
+          }
+          await queryClient.invalidateQueries({
+            queryKey: categoryOptionsQuery.queryKey,
+          });
+          const fresh = await queryClient.fetchQuery(categoryOptionsQuery);
+          categoryId = fresh.find(
+            (item) => key(item.name) === key(category),
+          )?.id;
+        }
+      }
+      if (categoryId === undefined) {
+        toast.error(m.editor_ai_category_failed(), {
+          description: m.editor_ai_failed_desc(),
+        });
+        return;
+      }
+      setPost((prev) => ({ ...prev, categoryId }));
+      toast.success(m.editor_ai_category_done(), {
+        description: m.editor_ai_category_selected({ name: category }),
+      });
+    } catch (error) {
+      toast.error(m.editor_ai_category_failed(), {
+        description: aiErrorDescription(error),
+      });
+    } finally {
+      generatingCategoryRef.current = false;
+      setIsGeneratingCategory(false);
+    }
+  }, [
+    aiErrorDescription,
+    getContent,
+    post.summary,
     post.title,
     queryClient,
     setPost,
@@ -458,9 +546,11 @@ export function usePostActions({
     isGeneratingSlug: slugMutation.isPending,
     isGeneratingSummary,
     isGeneratingTags,
+    isGeneratingCategory,
     handleGenerateSlug,
     handleGenerateSummary,
     handleGenerateTags,
+    handleGenerateCategory,
     handlePublish,
     handleUnpublish,
     handleDiscard,

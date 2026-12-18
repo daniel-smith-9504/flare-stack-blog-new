@@ -27,6 +27,7 @@ type RunState =
       currentTitle: string;
       summaryUpdated: number;
       tagsUpdated: number;
+      categoryUpdated: number;
       published: number;
       publishFailed: number;
       failed: number;
@@ -38,6 +39,7 @@ type RunState =
       total: number;
       summaryUpdated: number;
       tagsUpdated: number;
+      categoryUpdated: number;
       published: number;
       publishFailed: number;
       failed: number;
@@ -54,6 +56,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
   const queryClient = useQueryClient();
   const [regenerateSummary, setRegenerateSummary] = useState(false);
   const [regenerateTags, setRegenerateTags] = useState(false);
+  const [regenerateCategory, setRegenerateCategory] = useState(false);
   const [run, setRun] = useState<RunState>({ status: "idle" });
   const stopRequestedRef = useRef(false);
 
@@ -80,6 +83,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
     data?.posts ?? [],
     regenerateSummary,
     regenerateTags,
+    regenerateCategory,
   );
   const canStart =
     !!data && !targets.isFetching && pendingPosts.length > 0 && !running;
@@ -99,11 +103,13 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
       data.posts,
       regenerateSummary,
       regenerateTags,
+      regenerateCategory,
     );
     if (queue.length === 0) return;
 
     const wantSummary = regenerateSummary;
     const wantTags = regenerateTags;
+    const wantCategory = regenerateCategory;
     stopRequestedRef.current = false;
     setRun({
       status: "running",
@@ -112,6 +118,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
       currentTitle: queue[0]?.title ?? "",
       summaryUpdated: 0,
       tagsUpdated: 0,
+      categoryUpdated: 0,
       published: 0,
       publishFailed: 0,
       failed: 0,
@@ -120,6 +127,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
 
     let summaryUpdated = 0;
     let tagsUpdated = 0;
+    let categoryUpdated = 0;
     let published = 0;
     let publishFailed = 0;
     let failed = 0;
@@ -141,12 +149,18 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
           id: item.id,
           regenerateSummary: wantSummary,
           regenerateTags: wantTags,
+          regenerateCategory: wantCategory,
         });
         if (result.summaryUpdated) summaryUpdated += 1;
         if (result.tagsUpdated) tagsUpdated += 1;
+        if (result.categoryUpdated) categoryUpdated += 1;
         if (result.published) published += 1;
         if (result.publishFailed) publishFailed += 1;
-        if (result.summaryUpdated || result.tagsUpdated) {
+        if (
+          result.summaryUpdated ||
+          result.tagsUpdated ||
+          result.categoryUpdated
+        ) {
           updatedIds.push(item.id);
         }
         consecutiveFailures = 0;
@@ -170,6 +184,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
               completed,
               summaryUpdated,
               tagsUpdated,
+              categoryUpdated,
               published,
               publishFailed,
               failed,
@@ -201,6 +216,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
       total: queue.length,
       summaryUpdated,
       tagsUpdated,
+      categoryUpdated,
       published,
       publishFailed,
       failed,
@@ -214,7 +230,10 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
       toast.error(m.ai_batch_error_title(), {
         description: m.ai_batch_error_failed(),
       });
-    } else if (summaryUpdated + tagsUpdated === 0 && failed === 0) {
+    } else if (
+      summaryUpdated + tagsUpdated + categoryUpdated === 0 &&
+      failed === 0
+    ) {
       toast.info(m.ai_batch_toast_none());
     } else if (failed > 0) {
       toast.info(m.ai_batch_toast_partial({ failed }));
@@ -223,6 +242,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
         description: m.ai_batch_toast_done_desc({
           summaries: summaryUpdated,
           tags: tagsUpdated,
+          categories: categoryUpdated,
           published,
         }),
       });
@@ -267,6 +287,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
                 total: data?.total ?? 0,
                 withSummary: data?.withSummary ?? 0,
                 withTags: data?.withTags ?? 0,
+                withCategory: data?.withCategory ?? 0,
               })}
             </p>
 
@@ -292,6 +313,17 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
                   />
                   <p className="ai-batch-option-desc">
                     {m.ai_batch_regenerate_tags_desc()}
+                  </p>
+                </div>
+                <div className="ai-batch-option">
+                  <Switch
+                    checked={regenerateCategory}
+                    onCheckedChange={setRegenerateCategory}
+                    disabled={running}
+                    label={m.ai_batch_regenerate_category()}
+                  />
+                  <p className="ai-batch-option-desc">
+                    {m.ai_batch_regenerate_category_desc()}
                   </p>
                 </div>
                 <p className="ai-batch-pending">
@@ -334,6 +366,7 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
                   {m.ai_batch_progress_stats({
                     summaries: run.summaryUpdated,
                     tags: run.tagsUpdated,
+                    categories: run.categoryUpdated,
                     failed: run.failed,
                   })}
                 </p>
@@ -353,10 +386,12 @@ export function AiBatchDialog({ open, onClose }: AiBatchDialogProps) {
                   {m.ai_batch_progress_stats({
                     summaries: run.summaryUpdated,
                     tags: run.tagsUpdated,
+                    categories: run.categoryUpdated,
                     failed: run.failed,
                   })}
                 </p>
-                {run.summaryUpdated + run.tagsUpdated > 0 ? (
+                {run.summaryUpdated + run.tagsUpdated + run.categoryUpdated >
+                0 ? (
                   <p className="ai-batch-hint">{m.ai_batch_publish_hint()}</p>
                 ) : null}
                 {run.publishFailed > 0 ? (

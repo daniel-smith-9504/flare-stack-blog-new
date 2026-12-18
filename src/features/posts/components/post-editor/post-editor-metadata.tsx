@@ -22,12 +22,14 @@ interface PostEditorMetadataProps {
   isGeneratingSlug: boolean;
   isGeneratingSummary: boolean;
   isGeneratingTags: boolean;
+  isGeneratingCategory: boolean;
   /** Set when the last save was refused because another post uses the slug. */
   slugTaken: boolean;
   onPostChange: (updates: Partial<PostEditorData>) => void;
   onGenerateSlug: () => void;
   onGenerateSummary: () => void;
   onGenerateTags: () => void;
+  onGenerateCategory: () => void;
 }
 
 export function PostEditorMetadata({
@@ -35,11 +37,13 @@ export function PostEditorMetadata({
   isGeneratingSlug,
   isGeneratingSummary,
   isGeneratingTags,
+  isGeneratingCategory,
   slugTaken,
   onPostChange,
   onGenerateSlug,
   onGenerateSummary,
   onGenerateTags,
+  onGenerateCategory,
 }: PostEditorMetadataProps) {
   const slugError = !isValidPostSlug(post.slug ?? "")
     ? isReservedPostSlug((post.slug ?? "").trim())
@@ -56,7 +60,16 @@ export function PostEditorMetadata({
           onChange={(next) => onPostChange(next)}
         />
 
-        <FormField label={m.editor_meta_category()}>
+        <FormField
+          label={m.editor_meta_category()}
+          action={
+            <AiGenerateButton
+              generating={isGeneratingCategory}
+              label={m.editor_ai_generate_category()}
+              onClick={onGenerateCategory}
+            />
+          }
+        >
           <CategorySelect
             value={post.categoryId}
             onChange={(categoryId) => onPostChange({ categoryId })}

@@ -153,9 +153,11 @@ export function PostEditor({
     isGeneratingSlug,
     isGeneratingSummary,
     isGeneratingTags,
+    isGeneratingCategory,
     handleGenerateSlug,
     handleGenerateSummary,
     handleGenerateTags,
+    handleGenerateCategory,
     handlePublish,
     handleUnpublish,
     handleDiscard,
@@ -240,11 +242,13 @@ export function PostEditor({
       isGeneratingSlug={isGeneratingSlug}
       isGeneratingSummary={isGeneratingSummary}
       isGeneratingTags={isGeneratingTags}
+      isGeneratingCategory={isGeneratingCategory}
       slugTaken={saveError === SLUG_TAKEN_ERROR}
       onPostChange={handlePostChange}
       onGenerateSlug={handleGenerateSlug}
       onGenerateSummary={handleGenerateSummary}
       onGenerateTags={handleGenerateTags}
+      onGenerateCategory={handleGenerateCategory}
     />
   );
 
