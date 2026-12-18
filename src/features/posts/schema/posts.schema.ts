@@ -700,7 +700,7 @@ export const GenerateCategoryInputSchema = z.strictObject({
     .max(500)
     .optional()
     .describe(
-      "Names of categories already on the blog. The model prefers an exact match and only proposes a new name when none fits.",
+      "Names of categories already on the blog. The generated category is semantically matched against this list and reuses an existing name when the meaning matches.",
     ),
 });
 

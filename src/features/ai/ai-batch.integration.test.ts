@@ -17,14 +17,28 @@ function fakeAi() {
       ) => {
         const system = input.messages[0]?.content ?? "";
         const sent = JSON.stringify(input.messages);
+        const user = input.messages[1]?.content ?? "";
         if (system.includes("摘要")) {
           return { response: "这是一段由 AI 生成的测试摘要。" };
+        }
+        if (system.includes("分类匹配")) {
+          return {
+            response: user.includes('"新分类"')
+              ? '{"match":null}'
+              : '{"match":"技术"}',
+          };
         }
         if (system.includes("文章分类专家")) {
           return {
             response: sent.includes("没有摘要的文章")
               ? '{"category":"新分类"}'
               : '{"category":"技术"}',
+          };
+        }
+        if (system.includes("标签匹配")) {
+          return {
+            response:
+              '{"matches":[{"candidate":"前端","existing":"前端"},{"candidate":"AI","existing":null}]}',
           };
         }
         return { response: '{"tags":["前端","AI"]}' };

@@ -153,25 +153,34 @@ export function cleanSummary(raw: string): string {
   return text;
 }
 
-const TAGS_SYSTEM_PROMPT = `你是一个**严格的**内容分类专家。你的任务是提取 1-3 个标签。
+const TAGS_SYSTEM_PROMPT = `你是一个**严格的**内容分类专家。请先独立思考文章内容，提取 1-3 个最合适的标签。
 
 ### 核心原则 (必须严格遵守)
 1. **证据原则**：每一个选出的标签，必须能在文章中找到明确的讨论内容。如果只是文中顺口提了一句（例如作为背景提及），**不准**作为标签。
-2. **禁止过度联想**：不要因为文章属于某个大类（如“编程”），就强行套用库里的热门标签（如 "Java"、"Python"），除非文中真的在讲它们。
-3. **现有标签使用规则**：
-   - 检查"已存在标签列表"。
-   - **仅当**现有标签与文章核心内容**完全精准匹配**时，才使用它。
-   - 如果现有标签都与文章核心无关，**请完全忽略该列表**，直接生成新的精准标签。
-4. **宁缺毋滥**：如果文章很短或内容模糊，生成 1-2 个最准的即可，不要凑数。
-5. **语言一致**：标签使用与文章标题相同的语言。
+2. **禁止过度联想**：不要因为文章属于某个大类（如“编程”），就强行套用热门标签（如 "Java"、"Python"），除非文中真的在讲它们。
+3. **宁缺毋滥**：如果文章很短或内容模糊，生成 1-2 个最准的即可，不要凑数。
+4. **语言一致**：标签使用与文章标题相同的语言。
 
 ### 输出格式
 只输出一个 JSON 对象，不要解释、不要 Markdown 代码块：
 {"tags":["标签1","标签2"]}`;
 
+const TAG_MATCH_SYSTEM_PROMPT = `你是标签匹配助手。给定“候选标签”和“已有标签列表”，判断每个候选标签是否与某个已有标签表达相同或非常接近的主题：
+- 近义词、同义表达、常见简称与全称、中英文对应、单复数差异，以及核心含义一致只是修饰词略有不同，都算可以匹配。
+- 只是相关但主题范围不同（例如“前端”和“编程”）不算匹配。
+- 能匹配时，existing 必须原样使用已有标签列表里的名称，不能改写或加标点。
+- 每个候选标签都要输出一项；没有合适的已有标签时，existing 填 null。
+
+只输出一个 JSON 对象，不要解释、不要 Markdown 代码块：
+{"matches":[{"candidate":"候选标签","existing":"已有标签名"},{"candidate":"另一个候选","existing":null}]}`;
+
+const nameKey = (name: string) => name.normalize("NFKC").trim().toLowerCase();
+
 /**
- * Suggests 1-3 tags for a post, preferring exactly matching existing tags and
- * otherwise proposing new names.
+ * Suggests 1-3 tags for a post: first generates candidates from the content
+ * alone, then matches them semantically against existing tags. A candidate
+ * that means the same as an existing tag takes that tag's exact name;
+ * unmatched candidates are kept as new tag names.
  */
 export async function generateTags(
   context: BaseContext,
@@ -188,10 +197,7 @@ export async function generateTags(
       { role: "system", content: TAGS_SYSTEM_PROMPT },
       {
         role: "user",
-        content: `### 已存在的标签列表(仅在精准匹配时使用，否则忽略):
-${JSON.stringify(existingTags)}
-
-### 待分析文章:
+        content: `### 待分析文章:
 文章标题：${content.title}
 文章摘要：${content.summary || "无"}
 文章内容预览：
@@ -203,25 +209,93 @@ ${content.content ? content.content.slice(0, AI_TAGS_INPUT_MAX_CHARS) : "无"}`,
   );
   if (generated.error) return generated;
 
-  const tags = parseTags(generated.data);
-  if (tags.length === 0) return err({ reason: "AI_GENERATION_FAILED" });
-  return ok({ tags });
+  const candidates = parseTags(generated.data);
+  if (candidates.length === 0) return err({ reason: "AI_GENERATION_FAILED" });
+
+  if (existingTags.length === 0) return ok({ tags: candidates });
+
+  const matched = await runChat(
+    context,
+    [
+      { role: "system", content: TAG_MATCH_SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: `### 候选标签
+${JSON.stringify(candidates)}
+
+### 已有标签列表
+${JSON.stringify(existingTags)}`,
+      },
+    ],
+    0,
+    256,
+  );
+  if (matched.error) return matched;
+
+  const existingByName = new Map(
+    existingTags.map((name) => [nameKey(name), name]),
+  );
+  const replacements = parseTagMatches(matched.data);
+  const seen = new Set<string>();
+  const tags: Array<string> = [];
+  for (const candidate of candidates) {
+    const replacement = replacements.get(nameKey(candidate));
+    const canonical = replacement
+      ? existingByName.get(nameKey(replacement))
+      : undefined;
+    const name = canonical ?? candidate;
+    const key = nameKey(name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tags.push(name);
+  }
+  return ok({ tags: tags.slice(0, TAGS_MAX_COUNT) });
 }
 
-const CATEGORY_SYSTEM_PROMPT = `你是一个文章分类专家。请根据文章内容，为文章选择最合适的一个分类。
+function parseTagMatches(raw: string): Map<string, string> {
+  const result = new Map<string, string>();
+  const parsed = parseJsonFromText(raw);
+  if (!parsed || typeof parsed !== "object") return result;
+  const record = parsed as Record<string, unknown>;
+  if (!Array.isArray(record.matches)) return result;
+  for (const item of record.matches) {
+    if (!item || typeof item !== "object") continue;
+    const entry = item as Record<string, unknown>;
+    const candidate = entry.candidate;
+    const existing = entry.existing;
+    if (typeof candidate !== "string" || typeof existing !== "string") {
+      continue;
+    }
+    if (!candidate.trim() || !existing.trim()) continue;
+    result.set(nameKey(candidate), existing);
+  }
+  return result;
+}
+
+const CATEGORY_SYSTEM_PROMPT = `你是一个文章分类专家。请先独立思考文章内容，为文章提出最合适的一个分类。
 
 ### 规则
-1. **优先使用已有分类**：检查"已存在的分类列表"。如果有与文章主题精准匹配的分类，必须原样使用已有分类名（不要改写、不要加引号或标点）。
-2. **必要时新建分类**：如果已有分类都不合适，请提出一个新的简短分类名（2-8 个字），使用与文章标题相同的语言，概括文章的主要领域，避免过于宽泛或过于细碎。
-3. **分类数量**：只给出一个最合适的分类。
+1. **分类名**：给出一个简短分类名（2-8 个字），使用与文章标题相同的语言，概括文章的主要领域，避免过于宽泛或过于细碎。
+2. **分类数量**：只给出一个最合适的分类。
 
 ### 输出格式
 只输出一个 JSON 对象，不要解释、不要 Markdown 代码块：
 {"category":"分类名"}`;
 
+const CATEGORY_MATCH_SYSTEM_PROMPT = `你是分类匹配助手。给定一个“候选分类”和“已有分类列表”，判断候选分类是否与某个已有分类表达相同或非常接近的主题：
+- 近义词、同义表达、常见简称与全称、中英文对应、单复数差异，以及核心主题一致只是“类/学/开发”等修饰略有不同，都算可以匹配。
+- 只是相关但主题范围不同（例如“前端开发”和“编程”）不算匹配。
+- 能匹配时，必须原样使用已有分类列表里的名称，不能改写或加标点。
+- 没有合适匹配时，match 填 null。
+
+只输出一个 JSON 对象，不要解释、不要 Markdown 代码块：
+{"match":"已有分类名"} 或 {"match":null}`;
+
 /**
- * Suggests one category for a post, preferring an existing category name and
- * otherwise proposing a short new one.
+ * Suggests one category for a post: first asks the model for its own category
+ * from the content alone, then matches it semantically against existing
+ * categories. A match keeps the existing category's exact name; otherwise the
+ * generated name is returned so the caller can create it.
  */
 export async function generateCategory(
   context: BaseContext,
@@ -242,10 +316,7 @@ export async function generateCategory(
       { role: "system", content: CATEGORY_SYSTEM_PROMPT },
       {
         role: "user",
-        content: `### 已存在的分类列表(优先选择精准匹配的分类，否则忽略):
-${JSON.stringify(existingCategories)}
-
-### 待分类文章:
+        content: `### 待分类文章:
 文章标题：${title}
 文章摘要：${content.summary || "无"}
 文章内容预览：
@@ -257,9 +328,54 @@ ${body ? body.slice(0, AI_CATEGORY_INPUT_MAX_CHARS) : "无"}`,
   );
   if (generated.error) return generated;
 
-  const category = parseCategoryName(generated.data);
-  if (!category) return err({ reason: "AI_GENERATION_FAILED" });
-  return ok({ category });
+  const candidate = parseCategoryName(generated.data);
+  if (!candidate) return err({ reason: "AI_GENERATION_FAILED" });
+
+  if (existingCategories.length === 0) return ok({ category: candidate });
+
+  const matched = await runChat(
+    context,
+    [
+      { role: "system", content: CATEGORY_MATCH_SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: `### 候选分类
+${JSON.stringify(candidate)}
+
+### 已有分类列表
+${JSON.stringify(existingCategories)}`,
+      },
+    ],
+    0,
+    128,
+  );
+  if (matched.error) return matched;
+
+  const matchedName = parseCategoryMatch(matched.data);
+  const existingByName = new Map(
+    existingCategories.map((name) => [nameKey(name), name]),
+  );
+  const canonical = matchedName
+    ? existingByName.get(nameKey(matchedName))
+    : undefined;
+  return ok({ category: canonical ?? candidate });
+}
+
+function parseCategoryMatch(raw: string): string | null {
+  const parsed = parseJsonFromText(raw);
+  let candidate: unknown = null;
+  if (typeof parsed === "string") {
+    candidate = parsed;
+  } else if (parsed && typeof parsed === "object") {
+    const record = parsed as Record<string, unknown>;
+    candidate = record.match ?? record.existing ?? record.category ?? null;
+  }
+  if (typeof candidate !== "string") return null;
+  const name = withoutControlCharacters(candidate.trim())
+    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")
+    .trim();
+  if (!name || hasControlCharacter(name, { emoji: true })) return null;
+  return name;
 }
 
 /** Pulls one usable category name out of the model's reply. */

@@ -136,7 +136,7 @@ export const GenerateTagsInputSchema = z.strictObject({
     .max(500)
     .optional()
     .describe(
-      "Names of tags already on the blog. The model reuses one only when it matches the post exactly.",
+      "Names of tags already on the blog. Generated tag candidates are semantically matched against this list and reuse a name when the meaning matches.",
     ),
 });
 

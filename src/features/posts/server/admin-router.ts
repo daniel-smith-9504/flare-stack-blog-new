@@ -446,7 +446,7 @@ const generateCategory = browserAdminProcedure
     path: "/admin/posts/generate-category",
     summary: "Suggest a category for a post with Workers AI",
     description:
-      "Asks Cloudflare Workers AI (the Worker's AI binding, model @cf/zai-org/glm-4.7-flash) for one category for the post's title, summary and plain-text body. It prefers an existing category and proposes a new short name only when none fits. Returns the name without creating or assigning anything. Only an Admin's browser session can call this.",
+      "Asks Cloudflare Workers AI (the Worker's AI binding, model @cf/zai-org/glm-4.7-flash) to generate one category for the post's title, summary and plain-text body, then semantically match it against existing categories. A match returns the existing category's exact name; otherwise the new name is returned. Returns the name without creating or assigning anything. Only an Admin's browser session can call this.",
     tags: ["Admin Posts"],
   })
   .input(GenerateCategoryInputSchema)

@@ -166,7 +166,7 @@ const generate = browserAdminProcedure
     path: "/admin/tags/generate",
     summary: "Suggest tags for a post with Workers AI",
     description:
-      "Asks Cloudflare Workers AI (the Worker's AI binding, model @cf/zai-org/glm-4.7-flash) for 1-3 tags for the post's title, summary and plain-text body, reusing existing tag names only on an exact match. Returns names without creating or assigning any tag. Only an Admin's browser session can call this.",
+      "Asks Cloudflare Workers AI (the Worker's AI binding, model @cf/zai-org/glm-4.7-flash) to generate 1-3 tags from the post's title, summary and plain-text body, then semantically matches each candidate against existing tags. A candidate that means the same as an existing tag returns that tag's exact name; unmatched candidates keep their new names. Returns names without creating or assigning any tag. Only an Admin's browser session can call this.",
     tags: ["Admin Tags"],
   })
   .input(GenerateTagsInputSchema)

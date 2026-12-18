@@ -148,11 +148,16 @@ describe("summarizeText", () => {
 });
 
 describe("generateTags", () => {
-  it("passes the post and existing tags to Workers AI", async () => {
-    let sent = "";
+  it("generates candidates first and then matches them against existing tags", async () => {
+    const calls: Array<string> = [];
+    let call = 0;
     const context = contextWithAi(async (_model, inputs) => {
-      sent = JSON.stringify(inputs);
-      return chatReply('{"tags":["Rust","WebAssembly"]}');
+      calls.push(JSON.stringify(inputs));
+      call += 1;
+      if (call === 1) return chatReply('{"tags":["Rust","WebAssembly"]}');
+      return chatReply(
+        '{"matches":[{"candidate":"Rust","existing":"Rust"},{"candidate":"WebAssembly","existing":null}]}',
+      );
     });
     const result = await generateTags(
       context,
@@ -163,9 +168,30 @@ describe("generateTags", () => {
       data: { tags: ["Rust", "WebAssembly"] },
       error: null,
     });
-    expect(sent).toContain("Rust");
-    expect(sent).toContain("用 Rust 写 WASM");
-    expect(sent).toContain("正文内容");
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toContain("用 Rust 写 WASM");
+    expect(calls[0]).toContain("正文内容");
+    expect(calls[0]).not.toContain("已有标签列表");
+    expect(calls[1]).toContain("候选标签");
+    expect(calls[1]).toContain("Rust");
+    expect(calls[1]).toContain("旅行");
+  });
+
+  it("uses an existing tag when the candidate has the same meaning", async () => {
+    let call = 0;
+    const context = contextWithAi(async () => {
+      call += 1;
+      if (call === 1) return chatReply('{"tags":["前端开发","React"]}');
+      return chatReply(
+        '{"matches":[{"candidate":"前端开发","existing":"前端"},{"candidate":"React","existing":null}]}',
+      );
+    });
+    const result = await generateTags(
+      context,
+      { title: "React 组件实践", content: "正文" },
+      ["前端", "旅行"],
+    );
+    expect(result.data).toEqual({ tags: ["前端", "React"] });
   });
 
   it("truncates a long body before sending it", async () => {
@@ -188,11 +214,14 @@ describe("generateTags", () => {
 });
 
 describe("generateCategory", () => {
-  it("passes the post and existing categories to Workers AI", async () => {
-    let sent = "";
+  it("generates a candidate first and then matches it against existing categories", async () => {
+    const calls: Array<string> = [];
+    let call = 0;
     const context = contextWithAi(async (_model, inputs) => {
-      sent = JSON.stringify(inputs);
-      return chatReply('{"category":"前端开发"}');
+      calls.push(JSON.stringify(inputs));
+      call += 1;
+      if (call === 1) return chatReply('{"category":"前端开发"}');
+      return chatReply('{"match":"前端开发"}');
     });
     const result = await generateCategory(
       context,
@@ -203,9 +232,43 @@ describe("generateCategory", () => {
       data: { category: "前端开发" },
       error: null,
     });
-    expect(sent).toContain("前端开发");
-    expect(sent).toContain("React 状态管理");
-    expect(sent).toContain("正文内容");
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toContain("React 状态管理");
+    expect(calls[0]).toContain("正文内容");
+    expect(calls[0]).not.toContain("已有分类列表");
+    expect(calls[1]).toContain("候选分类");
+    expect(calls[1]).toContain("前端开发");
+    expect(calls[1]).toContain("旅行");
+  });
+
+  it("keeps the existing category name on a semantic match", async () => {
+    let call = 0;
+    const context = contextWithAi(async () => {
+      call += 1;
+      if (call === 1) return chatReply('{"category":"前端"}');
+      return chatReply('{"match":"前端开发"}');
+    });
+    const result = await generateCategory(
+      context,
+      { title: "React 状态管理", content: "正文" },
+      ["前端开发"],
+    );
+    expect(result.data).toEqual({ category: "前端开发" });
+  });
+
+  it("returns the generated category when no existing one matches", async () => {
+    let call = 0;
+    const context = contextWithAi(async () => {
+      call += 1;
+      if (call === 1) return chatReply('{"category":"摄影"}');
+      return chatReply('{"match":null}');
+    });
+    const result = await generateCategory(
+      context,
+      { title: "城市街拍技巧", content: "正文" },
+      ["前端开发"],
+    );
+    expect(result.data).toEqual({ category: "摄影" });
   });
 
   it("fails when the model returns no usable category", async () => {
