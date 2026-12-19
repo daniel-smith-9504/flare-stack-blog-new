@@ -1,5 +1,6 @@
 import { CheckCheck, ImageOff, Images, Search, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useExternalFileDrop } from "@/hooks/use-external-file-drop";
 import { toast } from "@/lib/toast";
 import { AdminPage } from "@/components/admin/admin-page";
 import { ACCEPTED_IMAGE_TYPES } from "@/features/media/media.schema";
@@ -34,8 +35,6 @@ export function MediaLibrary() {
   const [deleteTarget, setDeleteTarget] = useState<
     { kind: "one"; asset: MediaAsset } | { kind: "unused" } | null
   >(null);
-  const [dragging, setDragging] = useState(false);
-  const dragDepth = useRef(0);
   const {
     mediaItems,
     unusedOnly,
@@ -111,6 +110,7 @@ export function MediaLibrary() {
   const handleFiles = (files: FileList | Array<File>) => {
     if (!isUploading) void uploadFiles(Array.from(files));
   };
+  const { dropping, handlers: dropHandlers } = useExternalFileDrop(handleFiles);
   // An image only Post Revisions use goes with those revisions.
   const withRevisions =
     deleteTarget?.kind === "one" &&
@@ -178,27 +178,7 @@ export function MediaLibrary() {
       body="list"
       scroll={false}
       inset={false}
-      onDragEnter={(event) => {
-        if (!event.dataTransfer.types.includes("Files")) return;
-        event.preventDefault();
-        dragDepth.current += 1;
-        setDragging(true);
-      }}
-      onDragOver={(event) => {
-        if (event.dataTransfer.types.includes("Files")) event.preventDefault();
-      }}
-      onDragLeave={(event) => {
-        event.preventDefault();
-        dragDepth.current = Math.max(0, dragDepth.current - 1);
-        if (!dragDepth.current) setDragging(false);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        dragDepth.current = 0;
-        setDragging(false);
-        if (event.dataTransfer.files.length)
-          handleFiles(event.dataTransfer.files);
-      }}
+      {...dropHandlers}
     >
       <div className="media-workspace-body">
         <div
@@ -351,7 +331,7 @@ export function MediaLibrary() {
           })}
         </p>
       ) : null}
-      {dragging ? (
+      {dropping ? (
         <div className="media-drop-overlay">
           <span>
             <Upload size={22} aria-hidden="true" />
