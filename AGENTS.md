@@ -33,3 +33,7 @@ Cloudflare operations go through the `cf` CLI (`bunx cf`), a 2026 beta that repl
 Never deploy with the Cloudflare API (`cf deploy`, uploads, tokens). Run the checks and tests locally, push to `main`, and let Cloudflare Workers Builds deploy from there; the pre-push gate (`bun typecheck`, build, bundle budget, `bun run test:node`) runs on every push to `main`.
 
 Work directly on `main`: do not create feature or agent branches, and keep `main` the only branch locally and on the remote.
+
+## Releases and tags
+
+After every update, ask the user for the latest tag number before bumping the version or setting the Agent Skill install link, and say which tag the release needs. The Agent Skill install command in `src/features/agent-skill/components/install-step.tsx` points at `v${__APP_VERSION__}` on this repository (`daniel-smith-9504/flare-stack-blog-new`); the matching `v<version>` tag must exist on the remote, so create and push it when it is missing.
