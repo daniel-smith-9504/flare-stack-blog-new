@@ -167,7 +167,7 @@ it("shows the install command with a copy button and the same-origin zip link na
   await flush();
   const command = document.querySelector("code");
   expect(command?.textContent).toBe(
-    `npx skills add https://github.com/du2333/flare-stack-blog/tree/v${__APP_VERSION__}/.agents/skills/flare-stack-blog -g`,
+    `npx skills add https://github.com/daniel-smith-9504/flare-stack-blog-new/tree/v${__APP_VERSION__}/.agents/skills/flare-stack-blog -g`,
   );
   expect(
     screen.getAllByRole("button", { name: m.common_copy_code() }),
