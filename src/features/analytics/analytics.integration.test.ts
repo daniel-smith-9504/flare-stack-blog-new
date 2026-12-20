@@ -31,7 +31,8 @@ describe("Site analytics", () => {
 
   it("counts views once per visitor and splits the breakdowns", async () => {
     await visit({
-      path: "/posts",
+      path: "/post/beta",
+      postSlug: "beta",
       visitorId: "anon:11111111-1111-4111-8111-111111111111",
       country: "CN",
       region: "Sichuan",
@@ -40,7 +41,8 @@ describe("Site analytics", () => {
       device: "mobile",
     });
     await visit({
-      path: "/posts",
+      path: "/post/beta",
+      postSlug: "beta",
       visitorId: "anon:11111111-1111-4111-8111-111111111111",
       device: "mobile",
     });
@@ -54,7 +56,7 @@ describe("Site analytics", () => {
     const data = await report();
 
     expect(data.summary).toEqual({ views: 3, visitors: 2 });
-    expect(data.topPages[0]).toEqual({ path: "/posts", views: 2 });
+    expect(data.topPages[0]).toEqual({ path: "/post/beta", views: 2 });
     expect(data.devices).toEqual([
       { device: "mobile", views: 2 },
       { device: "desktop", views: 1 },
@@ -104,15 +106,30 @@ describe("Site analytics", () => {
     });
   });
 
-  it("leaves the home page out of every figure", async () => {
+  it("leaves every page that is not a Post out of every figure", async () => {
     await visit({ path: "/" });
     await visit({ path: "/posts" });
+    await visit({ path: "/moments/1" });
+    await visit({ path: "/post/alpha", postSlug: "alpha" });
 
     const data = await report();
 
-    expect(data.summary.views).toBe(1);
-    expect(data.topPages).toEqual([{ path: "/posts", views: 1 }]);
+    expect(data.summary).toEqual({ views: 1, visitors: 1 });
+    expect(data.topPages).toEqual([{ path: "/post/alpha", views: 1 }]);
     expect(data.daily.at(-1)?.views).toBe(1);
+  });
+
+  it("counts the views of every Post together as the total", async () => {
+    await visit({ path: "/post/alpha", postSlug: "alpha" });
+    await visit({ path: "/post/beta", postSlug: "beta" });
+    await visit({ path: "/post/beta", postSlug: "beta" });
+    await visit({ path: "/posts" });
+    await visit({ path: "/friend-links" });
+
+    const data = await report();
+
+    expect(data.summary.views).toBe(3);
+    expect(data.daily.at(-1)?.views).toBe(3);
   });
 
   it("deletes every recorded view", async () => {

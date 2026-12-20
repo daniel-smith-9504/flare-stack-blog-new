@@ -617,11 +617,12 @@ describe("Dashboard overview", () => {
 
     const overview = await getDashboardOverview(adminContext);
     expect(overview.popularity.state).toBe("ready");
-    expect(overview.popularity.totalViews).toBe(17);
+    // The /about view is not a Post page, so only the 16 Post views count.
+    expect(overview.popularity.totalViews).toBe(16);
     expect(overview.popularity.daily).toHaveLength(30);
     expect(
       overview.popularity.daily.reduce((sum, point) => sum + point.views, 0),
-    ).toBe(17);
+    ).toBe(16);
     expect(
       overview.popularity.topPosts.map((post) => [post.title, post.views]),
     ).toEqual([
@@ -632,9 +633,14 @@ describe("Dashboard overview", () => {
   });
 
   it("leaves views older than the window out", async () => {
+    const id = await publishPost("aged");
     await adminContext.db
       .insert(PageViewsTable)
-      .values([view(null, 40), view(null, 31), view(null, 0)]);
+      .values([
+        view(`aged-${id}`, 40),
+        view(`aged-${id}`, 31),
+        view(`aged-${id}`, 0),
+      ]);
 
     const overview = await getDashboardOverview(adminContext);
     expect(overview.popularity.totalViews).toBe(1);

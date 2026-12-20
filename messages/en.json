@@ -11,7 +11,7 @@
   "admin_access_title": "Integrations",
   "admin_analytics_daily": "Views per day",
   "admin_analytics_daily_label": "Page views per day",
-  "admin_analytics_description": "Page views of the last {days} days (home page excluded)",
+  "admin_analytics_description": "Post views of the last {days} days (Post pages only)",
   "admin_analytics_device_desktop": "Desktop",
   "admin_analytics_device_mobile": "Mobile",
   "admin_analytics_device_tablet": "Tablet",

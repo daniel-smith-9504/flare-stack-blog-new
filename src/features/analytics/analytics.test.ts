@@ -11,15 +11,18 @@ import {
 const VISITOR = "5f0c8f4e-1f0a-4c4e-9a63-0f4f2b5d9c11";
 
 describe("normalizeTrackedPath", () => {
-  it("drops the query and the trailing slash", () => {
-    expect(normalizeTrackedPath("/posts/?page=2")).toBe("/posts");
+  it("keeps a Post page and drops the query and the trailing slash", () => {
     expect(normalizeTrackedPath("/post/alpha")).toBe("/post/alpha");
-    expect(normalizeTrackedPath("/")).toBeNull();
-    expect(normalizeTrackedPath("/?from=share")).toBeNull();
     expect(normalizeTrackedPath("/post/alpha/?ref=home")).toBe("/post/alpha");
   });
 
-  it("refuses anything that is not a public page", () => {
+  it("refuses every page that is not a Post", () => {
+    expect(normalizeTrackedPath("/")).toBeNull();
+    expect(normalizeTrackedPath("/?from=share")).toBeNull();
+    expect(normalizeTrackedPath("/posts")).toBeNull();
+    expect(normalizeTrackedPath("/posts/?page=2")).toBeNull();
+    expect(normalizeTrackedPath("/moments")).toBeNull();
+    expect(normalizeTrackedPath("/moments/1")).toBeNull();
     expect(normalizeTrackedPath("/admin")).toBeNull();
     expect(normalizeTrackedPath("/admin/posts")).toBeNull();
     expect(normalizeTrackedPath("/api/track")).toBeNull();

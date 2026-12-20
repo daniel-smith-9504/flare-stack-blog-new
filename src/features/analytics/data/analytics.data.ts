@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, isNotNull, lt, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, lt, sql } from "drizzle-orm";
 import type { AnalyticsReport } from "@/features/analytics/analytics.schema";
 import type {
   PostPopularityDailyViews,
@@ -50,7 +50,7 @@ export async function countPathMetrics(
       and(
         gte(PageViewsTable.createdAt, window.since),
         lt(PageViewsTable.createdAt, window.until),
-        ne(PageViewsTable.path, "/"),
+        isNotNull(PageViewsTable.postSlug),
       ),
     )
     .groupBy(PageViewsTable.path);
@@ -93,7 +93,7 @@ export async function countDailyViews(
       and(
         gte(PageViewsTable.createdAt, window.since),
         lt(PageViewsTable.createdAt, window.until),
-        ne(PageViewsTable.path, "/"),
+        isNotNull(PageViewsTable.postSlug),
       ),
     )
     .groupBy(dayBucket)
@@ -140,10 +140,12 @@ export async function readAnalyticsReport(
   rangeDays: number,
   generatedAt: number,
 ): Promise<AnalyticsReport> {
+  // Only views of a Post page are counted; every other page stays out of the
+  // totals and the breakdowns.
   const inWindow = and(
     gte(PageViewsTable.createdAt, window.since),
     lt(PageViewsTable.createdAt, window.until),
-    ne(PageViewsTable.path, "/"),
+    isNotNull(PageViewsTable.postSlug),
   );
   const publicTitle = sql<
     string | null

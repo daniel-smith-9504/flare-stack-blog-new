@@ -1,15 +1,14 @@
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
-/**
- * Paths the collector never records: the home page is left out of the
- * statistics, and the Admin and API are not read pages.
- */
-const UNTRACKED = /^\/(admin|api|login|auth)(\/|$)/;
+/** A Post page's path; the only page the statistics count. */
+const POST_PAGE = /^\/post\/[^/]+\/?$/;
 
 /**
- * Reports each public page a visitor opens to this site's own collector
- * (`/api/track`). Nothing is sent from the Admin or while previewing a Theme.
+ * Reports each Post page a visitor opens to this site's own collector
+ * (`/api/track`). Every other page (the home page, the Posts list, Moments and
+ * the rest) is left out of the statistics, as is anything opened while
+ * previewing a Theme.
  */
 export function PageViewTracker() {
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -20,7 +19,7 @@ export function PageViewTracker() {
     if (reported.current === pathname) return;
     reported.current = pathname;
 
-    if (pathname === "/" || UNTRACKED.test(pathname)) return;
+    if (!POST_PAGE.test(pathname)) return;
     const search = new URLSearchParams(searchStr.replace(/^\?/u, ""));
     if (search.has("themePreview")) return;
 

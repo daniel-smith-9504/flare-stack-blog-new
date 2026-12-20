@@ -11,7 +11,7 @@
   "admin_access_title": "接入",
   "admin_analytics_daily": "每日趋势",
   "admin_analytics_daily_label": "每日访问趋势",
-  "admin_analytics_description": "过去 {days} 天的站内访问（不含首页）",
+  "admin_analytics_description": "过去 {days} 天的文章浏览量（仅统计文章页面）",
   "admin_analytics_device_desktop": "桌面",
   "admin_analytics_device_mobile": "手机",
   "admin_analytics_device_tablet": "平板",

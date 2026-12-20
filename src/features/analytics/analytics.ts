@@ -12,9 +12,6 @@ export const ANALYTICS_RANGE_DAYS = [7, 30, 90] as const;
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Paths that are never a page a visitor reads. */
-const UNTRACKED_PREFIXES = ["/admin", "/api", "/login", "/auth"];
-
 const BOT_PATTERN =
   /bot|crawl|spider|slurp|preview|headless|phantomjs|lighthouse|monitor|uptime|curl\/|wget\/|python-requests|facebookexternalhit|semrush|ahrefs/i;
 
@@ -34,15 +31,9 @@ export function normalizeTrackedPath(raw: unknown): string | null {
 
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   if (path.length > 300) return null;
-  // The home page is not a page view the admin's statistics count.
-  if (path === "/") return null;
-  if (
-    UNTRACKED_PREFIXES.some(
-      (prefix) => path === prefix || path.startsWith(`${prefix}/`),
-    )
-  ) {
-    return null;
-  }
+  // Only a Post page (`/post/<slug>`) is counted. The home page, the Posts
+  // list and every other page are not part of the statistics.
+  if (postSlugOfPath(path) === null) return null;
   return path;
 }
 
