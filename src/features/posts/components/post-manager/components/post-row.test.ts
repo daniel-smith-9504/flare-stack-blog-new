@@ -71,6 +71,7 @@ function renderRow(
       onTogglePin: vi.fn(),
       onDelete: vi.fn(),
       onUnpublish: vi.fn(),
+      onExport: vi.fn(),
       ...props,
     }),
   );
@@ -134,6 +135,7 @@ it("opens the published page beside the menu, which holds every action", async (
     screen.getAllByRole("menuitem").map((item) => item.textContent),
   ).toEqual([
     m.admin_posts_view_published(),
+    m.admin_posts_action_export_markdown(),
     m.admin_posts_action_pin(),
     m.editor_header_unpublish(),
     m.admin_posts_action_delete_post(),
@@ -151,7 +153,27 @@ it("offers a draft no published page and no unpublishing", async () => {
   await findInPopover("menuitem", { name: m.admin_posts_action_unpin() });
   expect(
     screen.getAllByRole("menuitem").map((item) => item.textContent),
-  ).toEqual([m.admin_posts_action_unpin(), m.admin_posts_action_delete_post()]);
+  ).toEqual([
+    m.admin_posts_action_export_markdown(),
+    m.admin_posts_action_unpin(),
+    m.admin_posts_action_delete_post(),
+  ]);
+});
+
+it("exports the post as Markdown from its menu", async () => {
+  const onExport = vi.fn();
+  renderRow(PUBLISHED, { onExport });
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: m.admin_posts_more_named({ title: "Post" }),
+    }),
+  );
+  fireEvent.click(
+    await findInPopover("menuitem", {
+      name: m.admin_posts_action_export_markdown(),
+    }),
+  );
+  expect(onExport).toHaveBeenCalledOnce();
 });
 
 it("names the category first, then up to three tags, then how many more", () => {

@@ -22,6 +22,7 @@ import {
   useUnpublishPost,
 } from "./hooks";
 import { useCreatePost } from "./hooks/use-create-post";
+import { useExportPost } from "./hooks/use-export-post";
 import { useListScroll } from "./hooks/use-list-scroll";
 import { PostRowsSkeleton } from "./post-manager-skeleton";
 import type {
@@ -138,6 +139,7 @@ export function PostManager({
   const remove = useDeletePost({ onSuccess: () => setToDelete(null) });
   const unpublish = useUnpublishPost({ onSuccess: () => setToUnpublish(null) });
   const pin = useTogglePostPin();
+  const exportPost = useExportPost();
 
   const filtered =
     status !== "ALL" ||
@@ -166,7 +168,10 @@ export function PostManager({
           >
             {m.ai_batch_button()}
           </Button>
-          <MarkdownImport disabled={create.isPending} onSelect={create.mutate} />
+          <MarkdownImport
+            disabled={create.isPending}
+            onSelect={create.mutate}
+          />
         </>
       }
       primaryAction={primaryActionOf(POST_CREATE_ACTION, {
@@ -282,6 +287,7 @@ export function PostManager({
                 triggerRef.current = trigger;
                 setToUnpublish(post);
               }}
+              onExport={() => exportPost.mutate(post)}
             />
           ))}
         </ListCardRows>

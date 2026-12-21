@@ -1,5 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, EyeOff, Pin, PinOff, Trash2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  Download,
+  EyeOff,
+  Pin,
+  PinOff,
+  Trash2,
+} from "lucide-react";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { IconButton, iconButtonClass } from "@/components/ui/icon-button";
 import { ListCardColumns, SortHeader } from "@/components/ui/list-card";
@@ -117,6 +124,7 @@ export function PostRow({
   onTogglePin,
   onDelete,
   onUnpublish,
+  onExport,
 }: {
   post: AdminPostListItem;
   /** The row's place, for the rise-in. */
@@ -128,6 +136,7 @@ export function PostRow({
   onTogglePin: () => void;
   onDelete: (trigger: HTMLButtonElement) => void;
   onUnpublish: (trigger: HTMLButtonElement) => void;
+  onExport: () => void;
 }) {
   const title = post.title.trim() || m.common_untitled();
   const untitled = !post.title.trim();
@@ -148,6 +157,11 @@ export function PostRow({
       icon: ArrowUpRight,
       onSelect: () => openPublicPost(publicSlug),
     });
+  actions.push({
+    label: m.admin_posts_action_export_markdown(),
+    icon: Download,
+    onSelect: onExport,
+  });
   actions.push({
     label: post.pinnedAt
       ? m.admin_posts_action_unpin()
