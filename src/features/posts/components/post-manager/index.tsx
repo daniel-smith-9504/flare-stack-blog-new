@@ -1,14 +1,17 @@
-import { FileText, Plus, SearchX, Sparkles, TriangleAlert } from "lucide-react";
+import { FileText, SearchX, Sparkles, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AdminPage, AdminPageToolbar } from "@/components/admin/admin-page";
+import { primaryActionOf } from "@/components/admin/primary-action-spec";
 import { Button } from "@/components/ui/button";
 import ConfirmationModal from "@/components/ui/confirmation-modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListCardFoot, ListCardRows } from "@/components/ui/list-card";
 import { Pagination } from "@/components/ui/pagination";
+import { POST_CREATE_ACTION } from "@/features/posts/create-post-action";
 import { useDebounce } from "@/hooks/use-debounce";
 import { m } from "@/paraglide/messages";
 import { AiBatchDialog } from "../ai-batch-dialog";
+import { MarkdownImport } from "./components/markdown-import";
 import { PostListColumns, PostRow } from "./components/post-row";
 import { PostsStatusTabs, PostsTools } from "./components/posts-toolbar";
 import {
@@ -154,23 +157,23 @@ export function PostManager({
       title={m.admin_posts_title()}
       count={total}
       actions={
-        <Button
-          variant="plain"
-          size="sm"
-          icon={<Sparkles size={15} />}
-          onClick={() => setAiBatchOpen(true)}
-        >
-          {m.ai_batch_button()}
-        </Button>
+        <>
+          <Button
+            variant="plain"
+            size="sm"
+            icon={<Sparkles size={15} />}
+            onClick={() => setAiBatchOpen(true)}
+          >
+            {m.ai_batch_button()}
+          </Button>
+          <MarkdownImport disabled={create.isPending} onSelect={create.mutate} />
+        </>
       }
-      primaryAction={{
-        label: create.isPending
-          ? m.admin_posts_creating()
-          : m.admin_posts_create(),
-        icon: <Plus size={17} />,
+      primaryAction={primaryActionOf(POST_CREATE_ACTION, {
+        label: create.isPending ? m.admin_posts_creating() : undefined,
         onClick: createPost,
         loading: create.isPending,
-      }}
+      })}
       toolbar={
         <AdminPageToolbar
           tabs={

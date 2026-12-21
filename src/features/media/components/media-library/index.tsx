@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useExternalFileDrop } from "@/hooks/use-external-file-drop";
 import { toast } from "@/lib/toast";
 import { AdminPage } from "@/components/admin/admin-page";
+import { primaryActionOf } from "@/components/admin/primary-action-spec";
+import { MEDIA_UPLOAD_ACTION } from "@/features/media/upload-action";
 import { ACCEPTED_IMAGE_TYPES } from "@/features/media/media.schema";
 import { mediaUsageOf } from "@/features/media/utils/media.utils";
 import { formatBytes } from "@/lib/utils";
@@ -167,13 +169,11 @@ export function MediaLibrary() {
             })
           : "—"
       }
-      primaryAction={{
-        label: m.media_upload(),
-        icon: <Upload size={17} />,
+      primaryAction={primaryActionOf(MEDIA_UPLOAD_ACTION, {
         ref: uploadRef,
         disabled: isUploading,
         onClick: () => fileRef.current?.click(),
-      }}
+      })}
       toolbar={toolbar}
       body="list"
       scroll={false}

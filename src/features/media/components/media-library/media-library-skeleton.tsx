@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
 import { AdminPage } from "@/components/admin/admin-page";
-import {
-  FrameActionSkeleton,
-  FrameTabsSkeleton,
-} from "@/components/admin/frame-skeleton";
+import { primaryActionOf } from "@/components/admin/primary-action-spec";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MEDIA_UPLOAD_ACTION } from "@/features/media/upload-action";
 import { m } from "@/paraglide/messages";
-import type { MediaView } from "./components/media-toolbar";
+import { MediaToolbar, type MediaView } from "./components/media-toolbar";
 import "./media-library.css";
+
+const noop = () => {};
 
 /** Tile shapes for the loading wall, so it looks like photographs, not a grid. */
 const SKELETON_RATIOS = [
@@ -44,14 +44,34 @@ export function MediaCollectionSkeleton({
   );
 }
 
+/**
+ * The media page while it loads: its own head (the real upload button and the
+ * toolbar, all still, with "—" for the counts), then the placeholder wall.
+ */
 export function MediaLibraryPageSkeleton() {
   return (
     <AdminPage
       className="media-workspace"
       title={m.media_title()}
       count="—"
-      actions={<FrameActionSkeleton />}
-      tabs={<FrameTabsSkeleton count={2} />}
+      primaryAction={primaryActionOf(MEDIA_UPLOAD_ACTION, {
+        onClick: noop,
+        disabled: true,
+      })}
+      toolbar={
+        <div inert className="contents">
+          <MediaToolbar
+            unusedOnly={false}
+            onUnusedOnlyChange={noop}
+            search=""
+            onSearchChange={noop}
+            sort="newest"
+            onSortChange={noop}
+            view="grid"
+            onViewChange={noop}
+          />
+        </div>
+      }
       body="list"
       scroll={false}
       inset={false}
