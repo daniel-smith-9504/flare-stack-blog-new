@@ -795,6 +795,28 @@
       }
     }
   },
+  "attachments": {
+    "list": {
+      "~orpc": {
+        "errorMap": {},
+        "meta": {},
+        "route": {
+          "method": "GET",
+          "path": "/admin/attachments"
+        }
+      }
+    },
+    "remove": {
+      "~orpc": {
+        "errorMap": {},
+        "meta": {},
+        "route": {
+          "method": "DELETE",
+          "path": "/admin/attachments/{key}"
+        }
+      }
+    }
+  },
   "mutedUsers": {
     "list": {
       "~orpc": {

@@ -28,6 +28,9 @@ export const router = {
   media: lazy(() => import("@/features/media/server/router"), {
     prefix: "/admin/media",
   }),
+  attachments: lazy(() => import("@/features/attachments/server/router"), {
+    prefix: "/admin/attachments",
+  }),
   mutedUsers: lazy(() => import("@/features/muted-users/server/router"), {
     prefix: "/admin/muted-users",
   }),

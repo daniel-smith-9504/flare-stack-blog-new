@@ -62,12 +62,17 @@ Post and Post Revision reads take the query parameter \`contentFormat=markdown\`
 - Tables keep column alignment, and a table cell holds a single line: merged cells are written as separate cells and read back unmerged, a cell's paragraphs and line breaks are joined with \`<br>\`, which reads back as text, and a list in a cell reads back as text. Column widths are not carried, so a Markdown write resets them to equal.
 - Inline math is \`$…$\`; block math has \`$$\` alone on the lines before and after it.
 - Fenced code blocks carry their language; a \`mermaid\` block renders as a diagram.
+- An archive attachment is a line holding exactly one tag \`<attachment url="…" name="…" size="…"></attachment>\`: \`url\` is required and is the \`/files/{key}\` address an Archive upload answers (or an http(s) address); \`name\` is the file name shown on the download card and \`size\` its size in bytes. Values are quoted and HTML-escaped, in any order; an unknown attribute or an address that is neither \`/files/…\` nor http(s) leaves the line as plain text. In \`contentJson\` it is an \`attachment\` node with \`url\`, \`fileName\` and \`sizeInBytes\`.
 - An image must be an http(s) address or the \`/images/…\` path of existing Media; an address on the blog's own origin ending in \`/images/…\` counts as that path. Any other source, such as a local file path, answers 400 naming the image, and so does a Media path no Media has, unless the draft already shows it: upload the file as Media first and use its path.
 - A link whose address has a scheme other than http, https, ftp, ftps, mailto, tel, callto, sms, cid or xmpp, such as \`javascript:\` or \`data:\`, answers 400 \`CONTENT_LINK_INVALID\` naming it, in Markdown and in \`contentJson\` alike. Site paths, #fragments and relative addresses are kept.
 
 ## Media
 
 Upload a file as multipart form data to the Media upload operation; its answer carries the \`/images/{key}\` path to use in Markdown and as a Post's cover. Media that a Post, a Public Content Snapshot or a Post Revision uses cannot be deleted. Replacing a Media file keeps its key and path, so it takes effect at once, without publishing, on every Post that shows it, Published Posts included; the Media's \`fileName\` becomes the uploaded file's name. Deleting unused Media, rebuilding the search index and purging caches act on the whole site.
+
+## Archives
+
+An archive attachment is a ZIP, RAR, 7Z, TAR, GZ, TGZ, XZ or BZ2 file an Admin uploads for readers to download from a Post: upload it as the raw request body to \`POST /api/attachments/upload?filename=<URL-encoded name>\` (not a multipart form), with \`Content-Type\` set to the archive's type (such as \`application/zip\`) and \`Content-Length\` set; the file name carries a supported archive extension. The upload is streamed, not buffered, and accepts bodies up to 104857600 bytes (100 MB, Cloudflare Workers' request body limit on the Free and Pro plans); a larger one answers 413 \`PAYLOAD_TOO_LARGE\`, a name that is not an archive 400, a missing length 411. The answer is the attachment record, whose \`url\` (\`/files/{key}\`) is the file's download address (served with \`Content-Disposition: attachment\`) and the address an \`attachment\` block in a Post body uses. List attachments with GET /admin/attachments; DELETE /admin/attachments/{key} removes the record and the file, after which its download address answers 404 — Posts that carry it keep the block, so check the Posts that use an archive before deleting it.
 
 ## Moments
 

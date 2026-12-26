@@ -29,6 +29,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminSplatRouteImport } from './routes/admin/$'
 import { Route as AdminAccessRouteRouteImport } from './routes/admin/access/route'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
+import { Route as AdminAttachmentsRouteImport } from './routes/admin/attachments'
 import { Route as AdminCommentsRouteImport } from './routes/admin/comments'
 import { Route as AdminMutedUsersRouteImport } from './routes/admin/muted-users'
 import { Route as AdminPersonalizeRouteImport } from './routes/admin/personalize'
@@ -39,6 +40,7 @@ import { Route as ApiSplatRouteImport } from './routes/api.$'
 import { Route as ApiAuthRouteImport } from './routes/api.auth'
 import { Route as ApiTrackRouteImport } from './routes/api.track'
 import { Route as ApiUapisRouteImport } from './routes/api.uapis'
+import { Route as FilesSplatRouteImport } from './routes/files.$'
 import { Route as ImagesSplatRouteImport } from './routes/images.$'
 import { Route as MomentsAtomDotxmlRouteImport } from './routes/moments.atom[.]xml'
 import { Route as MomentsFeedDotjsonRouteImport } from './routes/moments.feed[.]json'
@@ -63,6 +65,7 @@ import { Route as AdminSettingsIndexRouteImport } from './routes/admin/settings/
 import { Route as AdminSettingsMaintenanceRouteImport } from './routes/admin/settings/maintenance'
 import { Route as AdminSettingsNotificationsRouteImport } from './routes/admin/settings/notifications'
 import { Route as AdminSettingsSiteRouteImport } from './routes/admin/settings/site'
+import { Route as ApiAttachmentsUploadRouteImport } from './routes/api.attachments.upload'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as AdminPostsEditIdRouteRouteImport } from './routes/admin/posts/edit.$id/route'
 import { Route as AdminPostsEditIdIndexRouteImport } from './routes/admin/posts/edit.$id/index'
@@ -166,6 +169,11 @@ const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminAttachmentsRoute = AdminAttachmentsRouteImport.update({
+  id: '/attachments',
+  path: '/attachments',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminCommentsRoute = AdminCommentsRouteImport.update({
   id: '/comments',
   path: '/comments',
@@ -214,6 +222,11 @@ const ApiTrackRoute = ApiTrackRouteImport.update({
 const ApiUapisRoute = ApiUapisRouteImport.update({
   id: '/api/uapis',
   path: '/api/uapis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilesSplatRoute = FilesSplatRouteImport.update({
+  id: '/files/$',
+  path: '/files/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImagesSplatRoute = ImagesSplatRouteImport.update({
@@ -340,6 +353,11 @@ const AdminSettingsSiteRoute = AdminSettingsSiteRouteImport.update({
   path: '/site',
   getParentRoute: () => AdminSettingsRouteRoute,
 } as any)
+const ApiAttachmentsUploadRoute = ApiAttachmentsUploadRouteImport.update({
+  id: '/api/attachments/upload',
+  path: '/api/attachments/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/$',
   path: '/$',
@@ -386,6 +404,7 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof PublicUnsubscribeRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/attachments': typeof AdminAttachmentsRoute
   '/admin/comments': typeof AdminCommentsRoute
   '/admin/muted-users': typeof AdminMutedUsersRoute
   '/admin/personalize': typeof AdminPersonalizeRoute
@@ -394,6 +413,7 @@ export interface FileRoutesByFullPath {
   '/api/auth': typeof ApiAuthRouteWithChildren
   '/api/track': typeof ApiTrackRoute
   '/api/uapis': typeof ApiUapisRoute
+  '/files/$': typeof FilesSplatRoute
   '/images/$': typeof ImagesSplatRoute
   '/moments/atom.xml': typeof MomentsAtomDotxmlRoute
   '/moments/feed.json': typeof MomentsFeedDotjsonRoute
@@ -413,6 +433,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings/maintenance': typeof AdminSettingsMaintenanceRoute
   '/admin/settings/notifications': typeof AdminSettingsNotificationsRoute
   '/admin/settings/site': typeof AdminSettingsSiteRoute
+  '/api/attachments/upload': typeof ApiAttachmentsUploadRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/moments/': typeof PublicMomentsIndexRoute
   '/admin/access/': typeof AdminAccessIndexRoute
@@ -440,6 +461,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof PublicUnsubscribeRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/attachments': typeof AdminAttachmentsRoute
   '/admin/comments': typeof AdminCommentsRoute
   '/admin/muted-users': typeof AdminMutedUsersRoute
   '/admin/personalize': typeof AdminPersonalizeRoute
@@ -448,6 +470,7 @@ export interface FileRoutesByTo {
   '/api/auth': typeof ApiAuthRouteWithChildren
   '/api/track': typeof ApiTrackRoute
   '/api/uapis': typeof ApiUapisRoute
+  '/files/$': typeof FilesSplatRoute
   '/images/$': typeof ImagesSplatRoute
   '/moments/atom.xml': typeof MomentsAtomDotxmlRoute
   '/moments/feed.json': typeof MomentsFeedDotjsonRoute
@@ -467,6 +490,7 @@ export interface FileRoutesByTo {
   '/admin/settings/maintenance': typeof AdminSettingsMaintenanceRoute
   '/admin/settings/notifications': typeof AdminSettingsNotificationsRoute
   '/admin/settings/site': typeof AdminSettingsSiteRoute
+  '/api/attachments/upload': typeof ApiAttachmentsUploadRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/moments': typeof PublicMomentsIndexRoute
   '/admin/access': typeof AdminAccessIndexRoute
@@ -500,6 +524,7 @@ export interface FileRoutesById {
   '/_public/unsubscribe': typeof PublicUnsubscribeRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/attachments': typeof AdminAttachmentsRoute
   '/admin/comments': typeof AdminCommentsRoute
   '/admin/muted-users': typeof AdminMutedUsersRoute
   '/admin/personalize': typeof AdminPersonalizeRoute
@@ -508,6 +533,7 @@ export interface FileRoutesById {
   '/api/auth': typeof ApiAuthRouteWithChildren
   '/api/track': typeof ApiTrackRoute
   '/api/uapis': typeof ApiUapisRoute
+  '/files/$': typeof FilesSplatRoute
   '/images/$': typeof ImagesSplatRoute
   '/moments/atom.xml': typeof MomentsAtomDotxmlRoute
   '/moments/feed.json': typeof MomentsFeedDotjsonRoute
@@ -528,6 +554,7 @@ export interface FileRoutesById {
   '/admin/settings/maintenance': typeof AdminSettingsMaintenanceRoute
   '/admin/settings/notifications': typeof AdminSettingsNotificationsRoute
   '/admin/settings/site': typeof AdminSettingsSiteRoute
+  '/api/attachments/upload': typeof ApiAttachmentsUploadRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_public/moments/': typeof PublicMomentsIndexRoute
   '/admin/access/': typeof AdminAccessIndexRoute
@@ -561,6 +588,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/admin/$'
     | '/admin/analytics'
+    | '/admin/attachments'
     | '/admin/comments'
     | '/admin/muted-users'
     | '/admin/personalize'
@@ -569,6 +597,7 @@ export interface FileRouteTypes {
     | '/api/auth'
     | '/api/track'
     | '/api/uapis'
+    | '/files/$'
     | '/images/$'
     | '/moments/atom.xml'
     | '/moments/feed.json'
@@ -588,6 +617,7 @@ export interface FileRouteTypes {
     | '/admin/settings/maintenance'
     | '/admin/settings/notifications'
     | '/admin/settings/site'
+    | '/api/attachments/upload'
     | '/api/auth/$'
     | '/moments/'
     | '/admin/access/'
@@ -615,6 +645,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/admin/$'
     | '/admin/analytics'
+    | '/admin/attachments'
     | '/admin/comments'
     | '/admin/muted-users'
     | '/admin/personalize'
@@ -623,6 +654,7 @@ export interface FileRouteTypes {
     | '/api/auth'
     | '/api/track'
     | '/api/uapis'
+    | '/files/$'
     | '/images/$'
     | '/moments/atom.xml'
     | '/moments/feed.json'
@@ -642,6 +674,7 @@ export interface FileRouteTypes {
     | '/admin/settings/maintenance'
     | '/admin/settings/notifications'
     | '/admin/settings/site'
+    | '/api/attachments/upload'
     | '/api/auth/$'
     | '/moments'
     | '/admin/access'
@@ -674,6 +707,7 @@ export interface FileRouteTypes {
     | '/_public/unsubscribe'
     | '/admin/$'
     | '/admin/analytics'
+    | '/admin/attachments'
     | '/admin/comments'
     | '/admin/muted-users'
     | '/admin/personalize'
@@ -682,6 +716,7 @@ export interface FileRouteTypes {
     | '/api/auth'
     | '/api/track'
     | '/api/uapis'
+    | '/files/$'
     | '/images/$'
     | '/moments/atom.xml'
     | '/moments/feed.json'
@@ -702,6 +737,7 @@ export interface FileRouteTypes {
     | '/admin/settings/maintenance'
     | '/admin/settings/notifications'
     | '/admin/settings/site'
+    | '/api/attachments/upload'
     | '/api/auth/$'
     | '/_public/moments/'
     | '/admin/access/'
@@ -728,10 +764,12 @@ export interface RootRouteChildren {
   ApiAuthRoute: typeof ApiAuthRouteWithChildren
   ApiTrackRoute: typeof ApiTrackRoute
   ApiUapisRoute: typeof ApiUapisRoute
+  FilesSplatRoute: typeof FilesSplatRoute
   ImagesSplatRoute: typeof ImagesSplatRoute
   MomentsAtomDotxmlRoute: typeof MomentsAtomDotxmlRoute
   MomentsFeedDotjsonRoute: typeof MomentsFeedDotjsonRoute
   MomentsRssDotxmlRoute: typeof MomentsRssDotxmlRoute
+  ApiAttachmentsUploadRoute: typeof ApiAttachmentsUploadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -876,6 +914,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAnalyticsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/attachments': {
+      id: '/admin/attachments'
+      path: '/attachments'
+      fullPath: '/admin/attachments'
+      preLoaderRoute: typeof AdminAttachmentsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/comments': {
       id: '/admin/comments'
       path: '/comments'
@@ -944,6 +989,13 @@ declare module '@tanstack/react-router' {
       path: '/api/uapis'
       fullPath: '/api/uapis'
       preLoaderRoute: typeof ApiUapisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/files/$': {
+      id: '/files/$'
+      path: '/files/$'
+      fullPath: '/files/$'
+      preLoaderRoute: typeof FilesSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/images/$': {
@@ -1113,6 +1165,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/settings/site'
       preLoaderRoute: typeof AdminSettingsSiteRouteImport
       parentRoute: typeof AdminSettingsRouteRoute
+    }
+    '/api/attachments/upload': {
+      id: '/api/attachments/upload'
+      path: '/api/attachments/upload'
+      fullPath: '/api/attachments/upload'
+      preLoaderRoute: typeof ApiAttachmentsUploadRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -1288,6 +1347,7 @@ interface AdminRouteRouteChildren {
   AdminSettingsRouteRoute: typeof AdminSettingsRouteRouteWithChildren
   AdminSplatRoute: typeof AdminSplatRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminAttachmentsRoute: typeof AdminAttachmentsRoute
   AdminCommentsRoute: typeof AdminCommentsRoute
   AdminMutedUsersRoute: typeof AdminMutedUsersRoute
   AdminPersonalizeRoute: typeof AdminPersonalizeRoute
@@ -1303,6 +1363,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminSettingsRouteRoute: AdminSettingsRouteRouteWithChildren,
   AdminSplatRoute: AdminSplatRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminAttachmentsRoute: AdminAttachmentsRoute,
   AdminCommentsRoute: AdminCommentsRoute,
   AdminMutedUsersRoute: AdminMutedUsersRoute,
   AdminPersonalizeRoute: AdminPersonalizeRoute,
@@ -1340,10 +1401,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthRoute: ApiAuthRouteWithChildren,
   ApiTrackRoute: ApiTrackRoute,
   ApiUapisRoute: ApiUapisRoute,
+  FilesSplatRoute: FilesSplatRoute,
   ImagesSplatRoute: ImagesSplatRoute,
   MomentsAtomDotxmlRoute: MomentsAtomDotxmlRoute,
   MomentsFeedDotjsonRoute: MomentsFeedDotjsonRoute,
   MomentsRssDotxmlRoute: MomentsRssDotxmlRoute,
+  ApiAttachmentsUploadRoute: ApiAttachmentsUploadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

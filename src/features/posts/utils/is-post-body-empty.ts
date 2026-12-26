@@ -8,6 +8,7 @@ const BODY_NODE_TYPES = new Set([
   "inlineMath",
   "blockMath",
   "horizontalRule",
+  "attachment",
 ]);
 
 export function isPostBodyEmpty(doc: JSONContent | null | undefined): boolean {

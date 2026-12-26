@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { API_KEY_CREATE_ACTION } from "@/features/api-keys/create-action";
+import { ATTACHMENT_UPLOAD_ACTION } from "@/features/attachments/upload-action";
 import { FRIEND_LINK_ADD_ACTION } from "@/features/friend-links/add-action";
 import { MEDIA_UPLOAD_ACTION } from "@/features/media/upload-action";
 import { POST_CREATE_ACTION } from "@/features/posts/create-post-action";
@@ -10,6 +11,7 @@ import { POST_CREATE_ACTION } from "@/features/posts/create-post-action";
 const ROUTES = [
   ["posts", () => import("./posts/index"), POST_CREATE_ACTION],
   ["media", () => import("./media/index"), MEDIA_UPLOAD_ACTION],
+  ["attachments", () => import("./attachments"), ATTACHMENT_UPLOAD_ACTION],
   [
     "friend links",
     () => import("./friend-links/index"),

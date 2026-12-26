@@ -41,6 +41,7 @@ export const POST_NODE_ATTRIBUTES: Readonly<
   ],
   inlineMath: ["latex"],
   blockMath: ["latex"],
+  attachment: ["url", "fileName", "sizeInBytes"],
 };
 
 /** Each mark type of the editor schema, with its attributes. */

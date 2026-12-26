@@ -10,6 +10,7 @@ import { memo } from "react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { EditorOverlays } from "./ui/editor-overlays";
+import { pickAndUploadAttachment } from "@/features/posts/editor/extensions/attachment/upload";
 import EditorToolbar from "./ui/editor-toolbar";
 
 interface EditorProps {
@@ -73,6 +74,7 @@ export const Editor = memo(function Editor({
           onLinkClick={() => editor?.commands.openLinkEditor()}
           onImageClick={() => editor?.commands.insertImagePlaceholder()}
           onVideoClick={() => editor?.commands.insertVideo()}
+          onAttachmentClick={() => editor && pickAndUploadAttachment(editor)}
           onFormulaInlineClick={() => editor?.commands.insertMath("inline")}
           onFormulaBlockClick={() => editor?.commands.insertMath("block")}
         />

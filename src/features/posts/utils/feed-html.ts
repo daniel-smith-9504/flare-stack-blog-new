@@ -1,6 +1,7 @@
 import type { JSONContent } from "@tiptap/core";
 import { renderToHTMLString } from "@tiptap/static-renderer/pm/html-string";
 import { schemaExtensions } from "@/features/posts/editor/schema";
+import { attachmentHref } from "@/features/posts/utils/attachment";
 import { publicLinkAttributes } from "@/features/posts/utils/public-link";
 import {
   directVideoOf,
@@ -85,6 +86,21 @@ export function renderFeedHtml(
           `<code>${escape(String(node.attrs.latex ?? ""))}</code>`,
         blockMath: ({ node }) =>
           `<pre><code>${escape(String(node.attrs.latex ?? ""))}</code></pre>`,
+        attachment: ({ node }) => {
+          const { url, fileName, sizeInBytes } = node.attrs as {
+            url?: string | null;
+            fileName?: string | null;
+            sizeInBytes?: number | null;
+          };
+          const href = attachmentHref(url);
+          if (!href) return "";
+          const name = fileName || "attachment";
+          const size =
+            typeof sizeInBytes === "number" && sizeInBytes > 0
+              ? ` (${Math.ceil(sizeInBytes / 1024)} KB)`
+              : "";
+          return `<p><a href="${escape(absolute(href, origin))}">${escape(name)}${escape(size)}</a></p>`;
+        },
       },
       markMapping: {
         link: ({ mark, children }) =>

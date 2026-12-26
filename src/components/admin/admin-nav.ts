@@ -1,4 +1,5 @@
 import {
+  FileArchive,
   FileText,
   Image as ImageIcon,
   KeyRound,
@@ -73,6 +74,13 @@ export const ADMIN_NAV: ReadonlyArray<AdminNavGroup> = [
         prefix: "/admin/media",
         label: () => m.admin_sidebar_media(),
         icon: ImageIcon,
+      },
+      {
+        id: "attachments",
+        to: "/admin/attachments",
+        prefix: "/admin/attachments",
+        label: () => m.admin_sidebar_attachments(),
+        icon: FileArchive,
       },
       {
         id: "taxonomy",

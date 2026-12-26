@@ -4,6 +4,7 @@ import clsx from "clsx";
 import {
   Bold,
   Code,
+  FileArchive,
   Heading2,
   Heading3,
   Image as ImageIcon,
@@ -32,6 +33,7 @@ interface EditorToolbarProps {
   onLinkClick: () => void;
   onImageClick: () => void;
   onVideoClick: () => void;
+  onAttachmentClick: () => void;
   onFormulaInlineClick: () => void;
   onFormulaBlockClick: () => void;
 }
@@ -42,6 +44,7 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
   onLinkClick,
   onImageClick,
   onVideoClick,
+  onAttachmentClick,
   onFormulaInlineClick,
   onFormulaBlockClick,
 }) => {
@@ -234,6 +237,12 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
         isActive={false}
         icon={Video}
         label={m.editor_toolbar_video()}
+      />
+      <ToolbarButton
+        onClick={onAttachmentClick}
+        isActive={false}
+        icon={FileArchive}
+        label={m.editor_toolbar_attachment()}
       />
 
       <div className="ml-auto flex gap-1">

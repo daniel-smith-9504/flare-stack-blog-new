@@ -287,3 +287,45 @@ describe("renderReact Direct Videos", () => {
     expect(render(video({ src: "javascript:alert(1)" }))).toBe("");
   });
 });
+
+describe("renderReact attachments", () => {
+  it("renders an attachment as a download link with its name and size", () => {
+    const html = render({
+      type: "doc",
+      content: [
+        {
+          type: "attachment",
+          attrs: {
+            url: "/files/attachments-123e4567-e89b-42d3-a456-426614174000.zip",
+            fileName: "资料.zip",
+            sizeInBytes: 2048,
+          },
+        },
+      ],
+    });
+    expect(html).toContain(
+      'href="/files/attachments-123e4567-e89b-42d3-a456-426614174000.zip"',
+    );
+    expect(html).toContain('download="资料.zip"');
+    expect(html).toContain("资料.zip");
+    expect(html).toContain("2 KB");
+  });
+
+  it("shows an attachment with an unsafe address without a link", () => {
+    const html = render({
+      type: "doc",
+      content: [
+        {
+          type: "attachment",
+          attrs: {
+            url: "javascript:alert(1)",
+            fileName: "x.zip",
+            sizeInBytes: null,
+          },
+        },
+      ],
+    });
+    expect(html).not.toContain("javascript:");
+    expect(html).not.toContain("<a ");
+  });
+});

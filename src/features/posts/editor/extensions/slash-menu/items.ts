@@ -2,6 +2,7 @@ import type { Editor, Range } from "@tiptap/core";
 import type { LucideIcon } from "lucide-react";
 import {
   Code,
+  FileArchive,
   Heading2,
   Heading3,
   Heading4,
@@ -16,6 +17,7 @@ import {
   Video,
   Workflow,
 } from "lucide-react";
+import { pickAndUploadAttachment } from "@/features/posts/editor/extensions/attachment/upload";
 import { MERMAID } from "@/lib/code-languages";
 import { m } from "@/paraglide/messages";
 
@@ -169,6 +171,17 @@ export const SLASH_MENU_ITEMS: ReadonlyArray<SlashMenuItem> = [
     // No focus command: it would take focus back from the link input.
     run: ({ editor, range }) =>
       editor.chain().deleteRange(range).insertVideo().run(),
+  },
+  {
+    id: "attachment",
+    title: m.editor_slash_attachment,
+    keywords: ["压缩包", "附件", "zip", "archive", "attachment", "rar", "7z"],
+    icon: FileArchive,
+    // The file picker takes focus, so the typed text goes first.
+    run: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).run();
+      pickAndUploadAttachment(editor);
+    },
   },
 ];
 

@@ -152,11 +152,63 @@ export const schemaVideo = Node.create({
   },
 });
 
+/**
+ * A downloadable archive uploaded to the site: its download address and the
+ * name and size shown on the card.
+ */
+export const schemaAttachment = Node.create({
+  name: "attachment",
+  group: "block",
+  atom: true,
+  selectable: true,
+  draggable: false,
+  addAttributes() {
+    return {
+      url: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-url"),
+        renderHTML: (attributes) =>
+          attributes.url ? { "data-url": attributes.url } : {},
+      },
+      fileName: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-file-name"),
+        renderHTML: (attributes) =>
+          attributes.fileName ? { "data-file-name": attributes.fileName } : {},
+      },
+      sizeInBytes: {
+        default: null,
+        parseHTML: (element) => {
+          const value = Number.parseInt(
+            element.getAttribute("data-size") ?? "",
+            10,
+          );
+          return Number.isInteger(value) && value >= 0 ? value : null;
+        },
+        renderHTML: (attributes) =>
+          attributes.sizeInBytes == null
+            ? {}
+            : { "data-size": attributes.sizeInBytes },
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: 'div[data-type="attachment"]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, { "data-type": "attachment" }),
+    ];
+  },
+});
+
 export function createSchemaExtensions(overrides?: {
   codeBlock?: AnyExtension;
   image?: AnyExtension;
   mathematics?: ReadonlyArray<AnyExtension>;
   video?: AnyExtension;
+  attachment?: AnyExtension;
 }): Array<AnyExtension> {
   return [
     StarterKit.configure({
@@ -185,6 +237,7 @@ export function createSchemaExtensions(overrides?: {
     ...TableBlockExtension,
     overrides?.image ?? schemaImage,
     overrides?.video ?? schemaVideo,
+    overrides?.attachment ?? schemaAttachment,
   ];
 }
 

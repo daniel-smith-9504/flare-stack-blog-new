@@ -170,6 +170,52 @@ describe("Post content as Markdown", () => {
     expect(roundTrip(content)).toEqual(editorJson(content));
   });
 
+  it("round-trips an archive attachment as its <attachment> line", () => {
+    const attachment = {
+      type: "attachment",
+      attrs: {
+        url: "/files/attachments-123e4567-e89b-42d3-a456-426614174000.zip",
+        fileName: '资料 "v2".zip',
+        sizeInBytes: 12345,
+      },
+    };
+    const content = doc(attachment);
+    const markdown = postContentToMarkdown(editorJson(content));
+    expect(markdown).toBe(
+      '<attachment url="/files/attachments-123e4567-e89b-42d3-a456-426614174000.zip" name="资料 &quot;v2&quot;.zip" size="12345"></attachment>\n',
+    );
+    expect(roundTrip(content)).toEqual(editorJson(content));
+  });
+
+  it("leaves an attachment line with a bad address or attribute as text", () => {
+    expect(
+      fromMarkdown(
+        '<attachment url="javascript:alert(1)" name="x.zip"></attachment>',
+      ),
+    ).toEqual(
+      doc(
+        paragraph(
+          text(
+            '<attachment url="javascript:alert(1)" name="x.zip"></attachment>',
+          ),
+        ),
+      ),
+    );
+    expect(
+      fromMarkdown(
+        '<attachment url="/files/a.zip" name="x.zip" size="1" hidden="1"></attachment>',
+      ),
+    ).toEqual(
+      doc(
+        paragraph(
+          text(
+            '<attachment url="/files/a.zip" name="x.zip" size="1" hidden="1"></attachment>',
+          ),
+        ),
+      ),
+    );
+  });
+
   it("round-trips web and Media images", () => {
     const content = doc(
       {

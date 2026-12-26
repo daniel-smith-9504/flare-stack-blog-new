@@ -2,6 +2,7 @@ import FileHandler from "@tiptap/extension-file-handler";
 import Placeholder from "@tiptap/extension-placeholder";
 import type { Editor as TiptapEditor } from "@tiptap/react";
 import { toast } from "@/lib/toast";
+import { AttachmentEditing } from "@/features/posts/editor/extensions/attachment";
 import { CodeBlockExtension } from "@/features/posts/editor/extensions/code-block";
 import { ExternalFileDrop } from "@/features/posts/editor/extensions/external-file-drop";
 import { ImageExtension } from "@/features/posts/editor/extensions/images";
@@ -58,6 +59,7 @@ export const editorSchema = createSchemaExtensions({
   codeBlock: CodeBlockExtension,
   image: ImageExtension,
   mathematics: [MathEditing],
+  attachment: AttachmentEditing,
   video: VideoEditing.configure({
     fetchMeta: (source) =>
       orpcClient.posts.admin

@@ -11,6 +11,7 @@ import type { marked } from "marked";
 import { Marked } from "marked";
 import { INLINE_MATH } from "@/features/posts/editor/extensions/math-editing/syntax";
 import { createSchemaExtensions } from "@/features/posts/editor/schema";
+import { attachmentHref } from "@/features/posts/utils/attachment";
 import type { DirectVideo } from "@/features/posts/utils/video-source";
 import {
   directVideoAttrs,
@@ -56,6 +57,20 @@ const VIDEO_TAG_ATTRIBUTES: Record<string, keyof DirectVideo> = {
   title: "title",
   "data-page": "pageUrl",
 };
+
+/**
+ * An archive attachment's line: one `<attachment …></attachment>` tag with
+ * quoted attributes; `attachmentOfTag` decides which it may have.
+ */
+const ATTACHMENT_TAG =
+  /^ {0,3}<attachment((?:[ \t]+[a-z][a-z-]*[ \t]*=[ \t]*(?:"[^"\n]*"|'[^'\n]*'))*)[ \t]*>[ \t]*<\/attachment>[ \t]*(?:\n+|$)/i;
+const ATTACHMENT_TAG_LINE = /\n(?= {0,3}<attachment\b)/gi;
+
+interface MarkdownAttachment {
+  url: string;
+  fileName: string | null;
+  sizeInBytes: number | null;
+}
 
 const NAMED_CHARACTERS: Record<string, string> = {
   amp: "&",
@@ -115,6 +130,63 @@ function videoTag(video: DirectVideo): string {
   ].filter(Boolean);
   return `<video ${attributes.join(" ")}></video>`;
 }
+
+/** The attachment a `<attachment>` tag names, or null when a tag is not its line. */
+function attachmentOfTag(attributes: string): MarkdownAttachment | null {
+  const attrs: Record<string, string> = {};
+  for (const [, name, double, single] of attributes.matchAll(
+    VIDEO_TAG_ATTRIBUTE,
+  )) {
+    const key = name.toLowerCase();
+    if ((key !== "url" && key !== "name" && key !== "size") || key in attrs) {
+      return null;
+    }
+    attrs[key] = decodeHtml(double ?? single);
+  }
+  const url = attachmentHref(attrs.url);
+  if (!url) return null;
+  const fileName = attrs.name?.trim() || null;
+  const size =
+    attrs.size === undefined ? null : Number.parseInt(attrs.size, 10);
+  const sizeInBytes =
+    size !== null && Number.isInteger(size) && size >= 0 ? size : null;
+  return { url, fileName, sizeInBytes };
+}
+
+/** The `<attachment>` line at the start of `src`, if it is one. */
+function attachmentTagAt(src: string) {
+  const match = ATTACHMENT_TAG.exec(src);
+  const attachment = match ? attachmentOfTag(match[1]) : null;
+  return match && attachment ? { raw: match[0], attachment } : null;
+}
+
+/** An archive attachment as its line, with the attributes it carries. */
+function attachmentTag(attachment: MarkdownAttachment): string {
+  const attributes = [
+    `url="${escapeHtml(attachment.url)}"`,
+    attachment.fileName && `name="${escapeHtml(attachment.fileName)}"`,
+    attachment.sizeInBytes !== null && `size="${attachment.sizeInBytes}"`,
+  ].filter(Boolean);
+  return `<attachment ${attributes.join(" ")}></attachment>`;
+}
+
+const attachmentTagTokenizer: MarkdownTokenizer = {
+  name: "attachment",
+  level: "block",
+  // Only an attachment line ends the paragraph above it.
+  start: (src) => {
+    for (const match of src.matchAll(ATTACHMENT_TAG_LINE)) {
+      const index = match.index + match[0].length;
+      if (attachmentTagAt(src.slice(index))) return index;
+    }
+    return -1;
+  },
+  tokenize: (src) => {
+    const line = attachmentTagAt(src);
+    if (!line) return undefined;
+    return { type: "attachment", raw: line.raw, attachment: line.attachment };
+  },
+};
 
 const videoTagTokenizer: MarkdownTokenizer = {
   name: "video",
@@ -314,6 +386,38 @@ const markdownOverrides: Record<
         if (source) return videoPageUrl(source);
         const direct = directVideoOf(node.attrs);
         return direct ? videoTag(direct) : "";
+      },
+    }),
+  attachment: (extension) =>
+    extension.extend({
+      markdownTokenizer: attachmentTagTokenizer,
+      parseMarkdown: (token: MarkdownToken) => {
+        const attachment = token.attachment as MarkdownAttachment;
+        return {
+          type: "attachment",
+          attrs: {
+            url: attachment.url,
+            fileName: attachment.fileName,
+            sizeInBytes: attachment.sizeInBytes,
+          },
+        };
+      },
+      renderMarkdown: (node: JSONContent) => {
+        const url = attachmentHref(node.attrs?.url as string | null);
+        if (!url) return "";
+        const size = node.attrs?.sizeInBytes;
+        return attachmentTag({
+          url,
+          fileName:
+            typeof node.attrs?.fileName === "string" &&
+            node.attrs.fileName.trim()
+              ? node.attrs.fileName.trim()
+              : null,
+          sizeInBytes:
+            typeof size === "number" && Number.isInteger(size) && size >= 0
+              ? size
+              : null,
+        });
       },
     }),
 };

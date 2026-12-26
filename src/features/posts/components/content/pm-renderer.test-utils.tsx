@@ -12,6 +12,7 @@ import {
   clampHeadingLevel,
   withUniqueHeadingIds,
 } from "@/features/posts/utils/toc";
+import { AttachmentBlock } from "@/features/posts/components/content/attachment-block";
 import { CodeBlock } from "@/features/posts/components/content/code-block";
 import { ImageDisplay } from "@/features/posts/components/content/image-display";
 import {
@@ -201,6 +202,20 @@ export function renderReactWithProseMirror(
             >
               {latex}
             </div>
+          );
+        },
+        attachment: ({ node }) => {
+          const attrs = node.attrs as {
+            url?: string | null;
+            fileName?: string | null;
+            sizeInBytes?: number | null;
+          };
+          return (
+            <AttachmentBlock
+              url={attrs.url ?? null}
+              fileName={attrs.fileName ?? null}
+              sizeInBytes={attrs.sizeInBytes ?? null}
+            />
           );
         },
       },

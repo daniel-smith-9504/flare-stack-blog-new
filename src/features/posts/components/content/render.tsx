@@ -9,6 +9,7 @@ import {
   clampHeadingLevel,
   withUniqueHeadingIds,
 } from "@/features/posts/utils/toc";
+import { AttachmentBlock } from "@/features/posts/components/content/attachment-block";
 import { CodeBlock } from "@/features/posts/components/content/code-block";
 import { ImageDisplay } from "@/features/posts/components/content/image-display";
 import {
@@ -142,6 +143,13 @@ export const nodeRenderers: Record<string, (props: NodeProps) => ReactNode> = {
     const direct = directVideoOf(attrs);
     return direct ? <DirectVideoEmbed video={direct} /> : null;
   },
+  attachment: ({ node }) => (
+    <AttachmentBlock
+      url={attr<string | null>(node, "url", null)}
+      fileName={attr<string | null>(node, "fileName", null)}
+      sizeInBytes={attr<number | null>(node, "sizeInBytes", null)}
+    />
+  ),
   inlineMath: ({ node, math }) => {
     const latex = attr(node, "latex", "") ?? "";
     return math ? (
