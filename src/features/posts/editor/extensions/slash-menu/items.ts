@@ -2,7 +2,7 @@ import type { Editor, Range } from "@tiptap/core";
 import type { LucideIcon } from "lucide-react";
 import {
   Code,
-  FileArchive,
+  Paperclip,
   Heading2,
   Heading3,
   Heading4,
@@ -175,8 +175,17 @@ export const SLASH_MENU_ITEMS: ReadonlyArray<SlashMenuItem> = [
   {
     id: "attachment",
     title: m.editor_slash_attachment,
-    keywords: ["压缩包", "附件", "zip", "archive", "attachment", "rar", "7z"],
-    icon: FileArchive,
+    keywords: [
+      "附件",
+      "文件",
+      "下载",
+      "file",
+      "attachment",
+      "zip",
+      "pdf",
+      "doc",
+    ],
+    icon: Paperclip,
     // The file picker takes focus, so the typed text goes first.
     run: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).run();

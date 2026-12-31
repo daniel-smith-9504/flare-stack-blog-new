@@ -59,7 +59,7 @@ const VIDEO_TAG_ATTRIBUTES: Record<string, keyof DirectVideo> = {
 };
 
 /**
- * An archive attachment's line: one `<attachment …></attachment>` tag with
+ * A file attachment's line: one `<attachment …></attachment>` tag with
  * quoted attributes; `attachmentOfTag` decides which it may have.
  */
 const ATTACHMENT_TAG =
@@ -160,7 +160,7 @@ function attachmentTagAt(src: string) {
   return match && attachment ? { raw: match[0], attachment } : null;
 }
 
-/** An archive attachment as its line, with the attributes it carries. */
+/** A file attachment as its line, with the attributes it carries. */
 function attachmentTag(attachment: MarkdownAttachment): string {
   const attributes = [
     `url="${escapeHtml(attachment.url)}"`,

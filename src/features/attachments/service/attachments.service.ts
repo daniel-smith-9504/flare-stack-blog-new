@@ -14,7 +14,7 @@ export interface UploadAttachmentInput {
   sizeInBytes: number;
 }
 
-function archiveKey(extension: string) {
+function attachmentKey(extension: string) {
   return `attachments-${crypto.randomUUID()}${extension}`;
 }
 
@@ -22,7 +22,7 @@ export async function upload(
   context: DbContext & { executionCtx: ExecutionContext },
   input: UploadAttachmentInput,
 ) {
-  const key = archiveKey(input.extension);
+  const key = attachmentKey(input.extension);
   const url = `/files/${key}`;
 
   try {
@@ -102,7 +102,7 @@ export async function remove(
 }
 
 /**
- * Serves an uploaded archive as a download. A key is served only while its
+ * Serves an uploaded file as a download. A key is served only while its
  * record exists, so this route cannot read other objects in the bucket and a
  * deleted attachment stops downloading at once.
  */

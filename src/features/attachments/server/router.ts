@@ -16,9 +16,9 @@ const list = adminProcedure
   .route({
     method: "GET",
     path: "/admin/attachments",
-    summary: "List archive attachments",
+    summary: "List file attachments",
     description:
-      "Lists the uploaded archive attachments, newest first. Each item's url is the download address (/files/{key}) to use as the url of an attachment block in a post body. Upload an archive with POST /api/attachments/upload?filename=… (raw request body, at most 100 MB).",
+      "Lists the uploaded file attachments, newest first. Each item's url is the download address (/files/{key}) to use as the url of an attachment block in a post body. Upload any file with POST /api/attachments/upload?filename=… (raw request body, at most 100 MB).",
     tags: ["Admin Attachments"],
   })
   .output(z.array(AttachmentSelectSchema))
@@ -29,9 +29,9 @@ const remove = adminProcedure
   .route({
     method: "DELETE",
     path: "/admin/attachments/{key}",
-    summary: "Delete an archive attachment",
+    summary: "Delete a file attachment",
     description:
-      "Deletes the archive's record and its file. Posts that embed its address keep the address, but downloads of it answer 404 afterwards. Answers 404 ATTACHMENT_NOT_FOUND when no attachment has the key. Cannot be undone.",
+      "Deletes the file's record and its file. Posts that embed its address keep the address, but downloads of it answer 404 afterwards. Answers 404 ATTACHMENT_NOT_FOUND when no attachment has the key. Cannot be undone.",
     tags: ["Admin Attachments"],
   })
   .input(AttachmentKeyInputSchema)

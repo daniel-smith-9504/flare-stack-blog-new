@@ -30,7 +30,7 @@ export async function findAttachmentByKey(
   return attachment ?? null;
 }
 
-/** Deletes the archive's record. Returns the deleted row, or null when none had the key. */
+/** Deletes the file's record. Returns the deleted row, or null when none had the key. */
 export async function deleteAttachment(
   db: DB,
   key: string,

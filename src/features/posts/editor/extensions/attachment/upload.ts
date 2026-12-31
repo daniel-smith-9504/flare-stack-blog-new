@@ -1,17 +1,19 @@
 import type { Editor } from "@tiptap/core";
-import { ARCHIVE_ACCEPT } from "@/features/attachments/attachments";
 import {
-  archiveRejectionMessage,
-  archiveUploadErrorMessage,
+  attachmentRejectionMessage,
+  attachmentUploadErrorMessage,
 } from "@/features/attachments/messages";
-import { checkArchiveFile, uploadArchive } from "@/features/attachments/upload";
+import {
+  checkAttachmentFile,
+  uploadAttachment,
+} from "@/features/attachments/upload";
 import { toast } from "@/lib/toast";
 import { m } from "@/paraglide/messages";
 
 async function uploadAndInsert(editor: Editor, file: File) {
-  const rejection = checkArchiveFile(file);
+  const rejection = checkAttachmentFile(file);
   if (rejection) {
-    toast.error(archiveRejectionMessage(rejection));
+    toast.error(attachmentRejectionMessage(rejection));
     return;
   }
 
@@ -19,7 +21,7 @@ async function uploadAndInsert(editor: Editor, file: File) {
     m.attachments_uploading_progress({ name: file.name, percent: 0 }),
   );
   try {
-    const attachment = await uploadArchive(file, {
+    const attachment = await uploadAttachment(file, {
       onProgress: (fraction) =>
         toast.loading(
           m.attachments_uploading_progress({
@@ -48,21 +50,20 @@ async function uploadAndInsert(editor: Editor, file: File) {
   } catch (error) {
     toast.error(m.attachments_upload_failed({ name: file.name }), {
       id: toastId,
-      description: archiveUploadErrorMessage(error),
+      description: attachmentUploadErrorMessage(error),
     });
   }
 }
 
 /**
- * Opens the archive picker and, once a file is chosen, uploads it and
- * inserts the download card at the cursor. Shared by the slash menu and the
- * toolbar button.
+ * Opens the file picker and, once a file is chosen, uploads it and inserts
+ * the download card at the cursor. Shared by the slash menu and the toolbar
+ * button.
  */
 export function pickAndUploadAttachment(editor: Editor) {
   if (!editor.isEditable) return;
   const input = document.createElement("input");
   input.type = "file";
-  input.accept = ARCHIVE_ACCEPT;
   input.className = "sr-only";
   input.addEventListener("change", () => {
     const file = input.files?.[0];

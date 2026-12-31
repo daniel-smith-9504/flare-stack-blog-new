@@ -153,7 +153,7 @@ export const schemaVideo = Node.create({
 });
 
 /**
- * A downloadable archive uploaded to the site: its download address and the
+ * A downloadable file uploaded to the site: its download address and the
  * name and size shown on the card.
  */
 export const schemaAttachment = Node.create({

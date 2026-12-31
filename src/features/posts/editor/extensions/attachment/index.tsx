@@ -16,7 +16,7 @@ declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     attachmentEditing: {
       /**
-       * Inserts an archive attachment block in place of an empty line, or
+       * Inserts a file attachment block in place of an empty line, or
        * else at the selection, and selects it.
        */
       insertAttachment: (attrs: AttachmentAttrs) => ReturnType;

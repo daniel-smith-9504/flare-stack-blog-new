@@ -1,11 +1,11 @@
 import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
-import { Download, FileArchive, X } from "lucide-react";
+import { Download, Paperclip, X } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { formatBytes } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
-/** An archive attachment in the editor: a download card that selects and moves as one block. */
+/** A file attachment in the editor: a download card that selects and moves as one block. */
 export function AttachmentView({
   node,
   editor,
@@ -31,7 +31,7 @@ export function AttachmentView({
           className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--fuwari-code-bg) fuwari-text-75"
           aria-hidden="true"
         >
-          <FileArchive size={20} />
+          <Paperclip size={20} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-sm font-medium fuwari-text-90">

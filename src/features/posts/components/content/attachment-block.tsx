@@ -1,9 +1,9 @@
-import { Download, FileArchive } from "lucide-react";
+import { Download, Paperclip } from "lucide-react";
 import { attachmentHref } from "@/features/posts/utils/attachment";
 import { formatBytes } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
-/** A downloadable archive attachment: its name, size and a download button. */
+/** A downloadable file attachment: its name, size and a download button. */
 export function AttachmentBlock({
   url,
   fileName,
@@ -26,7 +26,7 @@ export function AttachmentBlock({
         className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--theme-plain-bg-hover,var(--fuwari-btn-regular-bg)) text-(--theme-accent)"
         aria-hidden="true"
       >
-        <FileArchive size={20} />
+        <Paperclip size={20} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
         <span className="truncate text-sm font-medium text-(--theme-surface-fg,var(--fuwari-fg))">

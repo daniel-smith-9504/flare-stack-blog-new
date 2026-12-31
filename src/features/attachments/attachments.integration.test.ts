@@ -8,7 +8,7 @@ import { getDb } from "@/lib/db";
 import { createApiContext } from "@/lib/orpc/create-context";
 import { openAPIHandler } from "@/lib/orpc/openapi-handler";
 
-/** A minimal ZIP local file header; the server stores archives as opaque bytes. */
+/** A minimal ZIP local file header; the server stores uploads as opaque bytes. */
 const ZIP_BYTES = new Uint8Array([
   0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 1, 2, 3, 4,
 ]);
@@ -16,11 +16,15 @@ const ZIP_BYTES = new Uint8Array([
 function uploadRequest(
   apiKey: string | null,
   fileName: string,
-  options: { bytes?: Uint8Array; contentLength?: string } = {},
+  options: {
+    bytes?: Uint8Array;
+    contentLength?: string;
+    contentType?: string;
+  } = {},
 ) {
   const bytes = options.bytes ?? ZIP_BYTES;
   const headers = new Headers({
-    "content-type": "application/zip",
+    "content-type": options.contentType ?? "application/zip",
     "content-length": options.contentLength ?? String(bytes.byteLength),
   });
   if (apiKey) headers.set("x-api-key", apiKey);
@@ -37,7 +41,11 @@ function uploadRequest(
 async function upload(
   apiKey: string | null,
   fileName: string,
-  options?: { bytes?: Uint8Array; contentLength?: string },
+  options?: {
+    bytes?: Uint8Array;
+    contentLength?: string;
+    contentType?: string;
+  },
 ) {
   const request = uploadRequest(apiKey, fileName, options);
   const response = await handleAttachmentUpload(
@@ -71,7 +79,7 @@ async function download(key: string) {
   return handleFileRequest({ env, db: getDb(env) }, key);
 }
 
-describe("archive attachments", () => {
+describe("file attachments", () => {
   it("stores an uploaded archive in R2 and serves it as a download", async () => {
     const apiKey = await seedAdminApiKey();
     const { status, body } = await upload(apiKey, " 网站资料 v2.zip ");
@@ -98,11 +106,47 @@ describe("archive attachments", () => {
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(ZIP_BYTES);
   });
 
-  it("refuses anonymous uploads and files that are not archives", async () => {
+  it("stores any file, with its name and type, and serves it as a download", async () => {
+    const apiKey = await seedAdminApiKey();
+    const bytes = new TextEncoder().encode("hello notes\n");
+    const { status, body } = await upload(apiKey, "notes.txt", {
+      bytes,
+      contentType: "text/plain; charset=utf-8",
+    });
+    expect(status).toBe(200);
+    const attachment = body as Attachment;
+    expect(attachment).toMatchObject({
+      fileName: "notes.txt",
+      mimeType: "text/plain",
+      sizeInBytes: bytes.byteLength,
+    });
+    expect(attachment.key).toMatch(/^attachments-[0-9a-f-]{36}\.txt$/);
+    expect(attachment.url).toBe(`/files/${attachment.key}`);
+
+    const response = await download(attachment.key);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("text/plain");
+    expect(response.headers.get("Content-Disposition")).toContain(
+      `filename*=UTF-8''${encodeURIComponent("notes.txt")}`,
+    );
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+
+    const noExtension = await upload(apiKey, "README", {
+      bytes,
+      contentType: "application/octet-stream",
+    });
+    expect(noExtension.status).toBe(200);
+    expect((noExtension.body as Attachment).key).toMatch(
+      /^attachments-[0-9a-f-]{36}$/,
+    );
+  });
+
+  it("refuses anonymous uploads and invalid file names", async () => {
     const apiKey = await seedAdminApiKey();
     expect((await upload(null, "资料.zip")).status).toBe(401);
-    expect((await upload(apiKey, "notes.txt")).status).toBe(400);
-    expect((await upload(apiKey, ".zip")).status).toBe(400);
+    expect((await upload(apiKey, "")).status).toBe(400);
+    expect((await upload(apiKey, "   ")).status).toBe(400);
+    expect((await upload(apiKey, ".")).status).toBe(400);
   });
 
   it("enforces the 100 MB limit before reading the body", async () => {

@@ -1,5 +1,4 @@
-import { archiveTypeOf } from "@/features/attachments/attachments";
-import { MAX_ARCHIVE_SIZE_BYTES } from "@/features/attachments/attachments.schema";
+import { MAX_ATTACHMENT_SIZE_BYTES } from "@/features/attachments/attachments.schema";
 
 export interface UploadedAttachment {
   id: number;
@@ -11,22 +10,21 @@ export interface UploadedAttachment {
 }
 
 /** What is wrong with a picked file, before any bytes are sent. */
-export type ArchiveRejection = "type" | "too_large" | "empty";
+export type AttachmentRejection = "too_large" | "empty";
 
-export function checkArchiveFile(file: File): ArchiveRejection | null {
-  if (!archiveTypeOf(file.name)) return "type";
-  if (file.size > MAX_ARCHIVE_SIZE_BYTES) return "too_large";
+export function checkAttachmentFile(file: File): AttachmentRejection | null {
+  if (file.size > MAX_ATTACHMENT_SIZE_BYTES) return "too_large";
   if (file.size <= 0) return "empty";
   return null;
 }
 
-export class ArchiveUploadError extends Error {
+export class AttachmentUploadError extends Error {
   constructor(
     readonly status: number,
     message: string,
   ) {
     super(message);
-    this.name = "ArchiveUploadError";
+    this.name = "AttachmentUploadError";
   }
 }
 
@@ -43,11 +41,11 @@ function serverMessage(response: unknown) {
 }
 
 /**
- * Sends an archive as the raw request body, the one shape the Worker streams
- * to R2. XMLHttpRequest is used instead of fetch for its upload progress
- * events, which matter for a file that can be 100 MB.
+ * Sends a file as the raw request body, the one shape the Worker streams to
+ * R2. XMLHttpRequest is used instead of fetch for its upload progress events,
+ * which matter for a file that can be 100 MB.
  */
-export function uploadArchive(
+export function uploadAttachment(
   file: File,
   options: { onProgress?: (fraction: number) => void } = {},
 ): Promise<UploadedAttachment> {
@@ -59,7 +57,7 @@ export function uploadArchive(
     );
     xhr.setRequestHeader(
       "Content-Type",
-      archiveTypeOf(file.name)?.mimeType ?? "application/octet-stream",
+      file.type || "application/octet-stream",
     );
     xhr.responseType = "json";
     xhr.upload.onprogress = (event) => {
@@ -73,15 +71,16 @@ export function uploadArchive(
         return;
       }
       reject(
-        new ArchiveUploadError(
+        new AttachmentUploadError(
           xhr.status,
           serverMessage(xhr.response) || `Upload failed (${xhr.status})`,
         ),
       );
     };
     xhr.onerror = () =>
-      reject(new ArchiveUploadError(0, "The upload could not be sent."));
-    xhr.onabort = () => reject(new ArchiveUploadError(0, "Upload cancelled."));
+      reject(new AttachmentUploadError(0, "The upload could not be sent."));
+    xhr.onabort = () =>
+      reject(new AttachmentUploadError(0, "Upload cancelled."));
     xhr.send(file);
   });
 }

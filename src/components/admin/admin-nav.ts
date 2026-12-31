@@ -1,5 +1,5 @@
 import {
-  FileArchive,
+  Paperclip,
   FileText,
   Image as ImageIcon,
   KeyRound,
@@ -80,7 +80,7 @@ export const ADMIN_NAV: ReadonlyArray<AdminNavGroup> = [
         to: "/admin/attachments",
         prefix: "/admin/attachments",
         label: () => m.admin_sidebar_attachments(),
-        icon: FileArchive,
+        icon: Paperclip,
       },
       {
         id: "taxonomy",

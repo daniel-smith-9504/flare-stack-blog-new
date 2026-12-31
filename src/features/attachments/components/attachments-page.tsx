@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, Download, FileArchive, Trash2 } from "lucide-react";
+import { CircleAlert, Download, Paperclip, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { AdminPage } from "@/components/admin/admin-page";
 import { primaryActionOf } from "@/components/admin/primary-action-spec";
@@ -10,15 +10,17 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { ListCardRows } from "@/components/ui/list-card";
-import { ARCHIVE_ACCEPT } from "@/features/attachments/attachments";
 import type { Attachment } from "@/features/attachments/attachments.schema";
-import { MAX_ARCHIVE_SIZE_MB } from "@/features/attachments/attachments.schema";
+import { MAX_ATTACHMENT_SIZE_MB } from "@/features/attachments/attachments.schema";
 import {
-  archiveRejectionMessage,
-  archiveUploadErrorMessage,
+  attachmentRejectionMessage,
+  attachmentUploadErrorMessage,
 } from "@/features/attachments/messages";
 import { attachmentsQuery } from "@/features/attachments/queries";
-import { checkArchiveFile, uploadArchive } from "@/features/attachments/upload";
+import {
+  checkAttachmentFile,
+  uploadAttachment,
+} from "@/features/attachments/upload";
 import { ATTACHMENT_UPLOAD_ACTION } from "@/features/attachments/upload-action";
 import { useExternalFileDrop } from "@/hooks/use-external-file-drop";
 import { formatBytes, formatDate } from "@/lib/utils";
@@ -59,9 +61,9 @@ export function AttachmentsPage() {
   const uploadFiles = async (files: Array<File>) => {
     if (uploading) return;
     for (const file of files) {
-      const rejection = checkArchiveFile(file);
+      const rejection = checkAttachmentFile(file);
       if (rejection) {
-        toast.error(archiveRejectionMessage(rejection));
+        toast.error(attachmentRejectionMessage(rejection));
         continue;
       }
       setUploading({ name: file.name, progress: 0 });
@@ -69,7 +71,7 @@ export function AttachmentsPage() {
         m.attachments_uploading({ name: file.name }),
       );
       try {
-        await uploadArchive(file, {
+        await uploadAttachment(file, {
           onProgress: (fraction) => {
             setUploading({ name: file.name, progress: fraction });
             toast.loading(
@@ -88,7 +90,7 @@ export function AttachmentsPage() {
       } catch (error) {
         toast.error(m.attachments_upload_failed({ name: file.name }), {
           id: toastId,
-          description: archiveUploadErrorMessage(error),
+          description: attachmentUploadErrorMessage(error),
         });
       } finally {
         setUploading(null);
@@ -133,7 +135,6 @@ export function AttachmentsPage() {
         type="file"
         className="sr-only"
         multiple
-        accept={ARCHIVE_ACCEPT}
         onChange={(event) => {
           const files = Array.from(event.target.files ?? []);
           event.target.value = "";
@@ -191,10 +192,10 @@ export function AttachmentsPage() {
         ) : items.length === 0 ? (
           <EmptyState
             variant="tile"
-            icon={FileArchive}
+            icon={Paperclip}
             title={m.attachments_empty()}
             description={m.attachments_empty_hint({
-              maxSizeMb: MAX_ARCHIVE_SIZE_MB,
+              maxSizeMb: MAX_ATTACHMENT_SIZE_MB,
             })}
             action={
               <Button variant="outline" size="sm" onClick={openFilePicker}>
@@ -206,7 +207,7 @@ export function AttachmentsPage() {
           items.map((attachment) => (
             <div key={attachment.key} className="attachments-row">
               <span className="attachments-row-icon" aria-hidden="true">
-                <FileArchive size={20} />
+                <Paperclip size={20} />
               </span>
               <div className="attachments-row-main">
                 <span className="attachments-row-name">

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import {
   Bold,
   Code,
-  FileArchive,
+  Paperclip,
   Heading2,
   Heading3,
   Image as ImageIcon,
@@ -241,7 +241,7 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
       <ToolbarButton
         onClick={onAttachmentClick}
         isActive={false}
-        icon={FileArchive}
+        icon={Paperclip}
         label={m.editor_toolbar_attachment()}
       />
 
